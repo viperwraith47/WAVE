@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WAVE - Local-first browser gesture control using MediaPipe HandLandmarker">
+    <title>WAVE - Gesture Control</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'wave-bg': '#08090a',
+                        'wave-surface': '#0f1011',
+                        'wave-surface-elevated': '#161719',
+                        'wave-text': '#f7f8f8',
+                        'wave-text-muted': '#9297a1',
+                        'wave-border': 'rgba(255,255,255,0.09)',
+                        'wave-accent': '#00d4ff',
+                        'wave-accent-dim': '#00d4ff80',
+                        'wave-interactive': '#1c1e22',
+                        'wave-success': '#4cb782',
+                        'wave-warning': '#d7a642',
+                        'wave-danger': '#eb5757',
+                        'wave-info': '#70a5eb',
+                        'wave-focus': '#00d4ff',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+                        'mono': ['Berkeley Mono', 'SFMono-Regular', 'Consolas', 'monospace'],
+                        'display': ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+                    },
+                    spacing: {
+                        '0': '0px',
+                        '1': '4px',
+                        '2': '8px',
+                        '3': '12px',
+                        '4': '16px',
+                        '5': '20px',
+                        '6': '24px',
+                        '8': '32px',
+                        '10': '40px',
+                        '12': '48px',
+                        '16': '64px',
+                    },
+                    borderRadius: {
+                        'sm': '4px',
+                        'md': '6px',
+                        'lg': '8px',
+                        'xl': '12px',
+                        'full': '9999px',
+                    },
+                    boxShadow: {
+                        'wave-sm': '0 1px 2px rgba(0,0,0,0.24)',
+                        'wave-md': '0 0 0 1px rgba(255,255,255,0.04), 0 8px 24px rgba(0,0,0,0.28)',
+                        'wave-lg': '0 0 0 1px rgba(255,255,255,0.06), 0 16px 48px rgba(0,0,0,0.36)',
+                    },
+                    transitionDuration: {
+                        'wave': '140ms',
+                    },
+                    transitionTimingFunction: {
+                        'wave': 'cubic-bezier(0.25,0.46,0.45,0.94)',
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined:FILL@0;wght@400;GRAD@0;opsz@24" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-wave-bg text-wave-text font-sans antialiased">
+    <!-- Header / Top Bar -->
+    <header class="fixed top-0 left-0 right-0 z-40 px-6 py-4 border-b border-wave-border bg-wave-surface/80 backdrop-blur-sm">
+        <div class="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
+            <!-- Logo -->
+            <div class="flex items-center gap-3">
+                <svg class="w-10 h-10 text-wave-accent" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <!-- Wave path representing gesture flow -->
+                    <path d="M4 20 C8 12, 16 12, 20 20 C24 28, 28 20, 28 20" fill="none"/>
+                    <!-- Index finger tip indicator -->
+                    <circle cx="20" cy="20" r="2.5" fill="currentColor" opacity="0.8"/>
+                    <!-- Subtle pulse ring -->
+                    <circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+                </svg>
+                <div>
+                    <h1 class="text-2xl font-semibold tracking-[-0.045em] leading-tight text-wave-text">WAVE</h1>
+                    <p class="text-xs text-wave-text-muted">Local-first gesture control</p>
+                </div>
+            </div>
+
+            <!-- Status Indicators -->
+            <div class="flex items-center gap-4 ml-auto">
+                <!-- FPS Counter -->
+                <div class="flex items-center gap-2 px-3 py-1.5 bg-wave-interactive/50 border border-wave-border rounded-lg">
+                    <span class="material-symbols-outlined text-wave-text-muted text-sm" aria-hidden="true">speed</span>
+                    <span id="fpsCounter" class="font-mono text-sm tabular-nums text-wave-text">0</span>
+                    <span class="text-xs text-wave-text-muted">FPS</span>
+                </div>
+
+                <!-- Hand Confidence -->
+                <div class="flex items-center gap-2 px-3 py-1.5 bg-wave-interactive/50 border border-wave-border rounded-lg">
+                    <span class="material-symbols-outlined text-wave-text-muted text-sm" aria-hidden="true">psychology</span>
+                    <span id="confidenceCounter" class="font-mono text-sm tabular-nums text-wave-text">0%</span>
+                </div>
+
+                <!-- Camera Status -->
+                <div class="flex items-center gap-2 px-3 py-1.5 bg-wave-interactive/50 border border-wave-border rounded-lg">
+                    <span id="cameraStatusDot" class="w-2 h-2 rounded-full bg-wave-danger" aria-hidden="true"></span>
+                    <span id="cameraStatusText" class="text-sm text-wave-text-muted">Camera off</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="max-w-[1400px] mx-auto mt-4 flex flex-wrap items-center justify-between gap-4">
+            <!-- Left Controls -->
+            <div class="flex items-center gap-3 flex-wrap">
+                <!-- Start/Stop Camera Button -->
+                <button id="cameraToggle" class="group flex items-center gap-2 px-4 py-2 bg-wave-interactive border border-wave-border rounded-lg hover:border-wave-accent/50 hover:bg-wave-accent/10 transition-colors duration-wave ease-wave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wave-focus focus-visible:ring-offset-2 focus-visible:ring-offset-wave-bg disabled:opacity-50 disabled:cursor-not-allowed" aria-label="Start Camera">
+                    <span class="material-symbols-outlined text-wave-accent" aria-hidden="true">videocam</span>
+                    <span class="font-medium text-sm">Start Camera</span>
+                </button>
+
+                <!-- Preview Mode Toggle -->
+                <button id="previewToggle" class="flex items-center gap-2 px-4 py-2 bg-wave-interactive border border-wave-border rounded-lg hover:border-wave-info/50 hover:bg-wave-info/10 transition-colors duration-wave ease-wave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wave-info focus-visible:ring-offset-2 focus-visible:ring-offset-wave-bg disabled:opacity-50 disabled:cursor-not-allowed" aria-label="Toggle Preview Mode" disabled>
+                    <span class="material-symbols-outlined text-wave-info" aria-hidden="true">preview</span>
+                    <span class="font-medium text-sm">Preview</span>
+                </button>
+
+                <!-- Sensitivity Slider -->
+                <div class="flex items-center gap-3 px-3 py-2 bg-wave-interactive/50 border border-wave-border rounded-lg">
+                    <span class="material-symbols-outlined text-wave-text-muted text-sm" aria-hidden="true">tune</span>
+                    <label for="sensitivity" class="text-xs text-wave-text-muted whitespace-nowrap">Sensitivity</label>
+                    <input type="range" id="sensitivity" min="0.1" max="1.0" step="0.05" value="0.5"
+                           class="w-32 h-1.5 appearance-none bg-wave-border rounded-full accent-wave-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wave-focus"
+                           aria-label="Gesture Sensitivity">
+                    <span id="sensitivityValue" class="font-mono text-xs text-wave-accent tabular-nums w-10 text-right">0.50</span>
+                </div>
+
+                <!-- Calibration Button -->
+                <button id="calibrateBtn" class="flex items-center gap-2 px-4 py-2 bg-wave-interactive border border-wave-border rounded-lg hover:border-wave-warning/50 hover:bg-wave-warning/10 transition-colors duration-wave ease-wave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wave-warning focus-visible:ring-offset-2 focus-visible:ring-offset-wave-bg" aria-label="Calibrate Hand Scale">
+                    <span class="material-symbols-outlined text-wave-warning" aria-hidden="true">straighten</span>
+                    <span class="font-medium text-sm">Calibrate</span>
+                </button>
+            </div>
+
+            <!-- Wave Mode Indicator -->
+            <div class="flex items-center gap-3">
+                <div id="waveModeIndicator" class="flex items-center gap-2 px-3 py-1.5 bg-wave-interactive/50 border border-wave-border rounded-lg">
+                    <span id="waveModeDot" class="w-2 h-2 rounded-full bg-wave-danger" aria-hidden="true"></span>
+                    <span class="text-sm text-wave-text-muted">Wave mode: off</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="pt-36 pb-6 px-6">
+        <div class="max-w-[1400px] mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[500px]">
+                <!-- Left Panel: Webcam Feed -->
+                <div class="lg:col-span-7 relative">
+                    <!-- View Mode Selector -->
+                    <div class="mb-3 flex items-center gap-2">
+                        <div class="flex bg-wave-interactive/50 border border-wave-border rounded-lg p-1" role="tablist" aria-label="View mode">
+                            <button id="viewPreview" role="tab" aria-selected="true" class="px-3 py-1.5 text-sm font-medium text-wave-text-muted rounded-md transition-colors duration-wave ease-wave hover:text-wave-text" data-mode="preview">
+                                Preview
+                            </button>
+                            <button id="viewTracking" role="tab" aria-selected="false" class="px-3 py-1.5 text-sm font-medium text-wave-text-muted rounded-md transition-colors duration-wave ease-wave hover:text-wave-text" data-mode="tracking" disabled>
+                                Tracking
+                            </button>
+                            <button id="viewCombined" role="tab" aria-selected="false" class="px-3 py-1.5 text-sm font-medium text-wave-text-muted rounded-md transition-colors duration-wave ease-wave hover:text-wave-text" data-mode="combined" disabled>
+                                Combined
+                            </button>
+                        </div>
+                        <div id="trackingStatus" class="ml-auto flex items-center gap-2 px-3 py-1.5 bg-wave-interactive/50 border border-wave-border rounded-lg text-xs">
+                            <span id="trackingDot" class="w-2 h-2 rounded-full bg-wave-danger" aria-hidden="true"></span>
+                            <span id="trackingText" class="text-wave-text-muted">Tracking: idle</span>
+                        </div>
+                    </div>
+
+                    <div class="relative aspect-video bg-wave-surface rounded-xl border border-wave-border overflow-hidden">
+                        <!-- Video Element (Preview) -->
+                        <video id="webcamVideo" class="absolute inset-0 w-full h-full object-cover" autoplay playsinline muted aria-label="Webcam feed"></video>
+
+                        <!-- Canvas for Hand Skeleton Overlay (Tracking/Combined) -->
+                        <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full hidden" aria-hidden="true"></canvas>
+
+                        <!-- Virtual Cursor -->
+                        <div id="virtualCursor" class="absolute pointer-events-none transition-transform duration-30 ease-out" aria-hidden="true" style="display: none;">
+                            <div class="relative w-8 h-8">
+                                <div class="absolute inset-0 border-2 border-wave-accent/50 rounded-full"></div>
+                                <div class="absolute inset-1.5 bg-wave-accent rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- Calibration Overlay -->
+                        <div id="calibrationOverlay" class="absolute inset-0 flex items-center justify-center bg-black/70 backdrop-blur-sm z-20 hidden">
+                            <div class="text-center p-8 max-w-md">
+                                <div class="w-20 h-20 mx-auto mb-6 relative">
+                                    <svg class="w-full h-full text-wave-accent/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                        <path d="M2 12c0-5.5 4.5-10 10-10s10 4.5 10 10-4.5 10-10 10"/>
+                                        <path d="M12 2v20M2 12h20"/>
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-semibold mb-2">Calibration required</h3>
+                                <p class="text-wave-text-muted mb-6">Show an <span class="text-wave-accent font-medium">Open Palm</span> to the camera for <span class="font-mono font-semibold">2 seconds</span> to set your hand scale.</p>
+                                <div class="w-full bg-wave-interactive border border-wave-border rounded-full h-2 overflow-hidden">
+                                    <div id="calibrationProgress" class="h-full bg-wave-accent rounded-full transition-all duration-100 ease-out" style="width: 0%"></div>
+                                </div>
+                                <p id="calibrationStatus" class="text-xs text-wave-text-muted mt-2">Waiting for hand...</p>
+                            </div>
+                        </div>
+
+                        <!-- Camera Off State -->
+                        <div id="cameraOffOverlay" class="absolute inset-0 flex items-center justify-center bg-wave-surface/90 z-10">
+                            <div class="text-center p-8">
+                                <span class="material-symbols-outlined text-6xl text-wave-text-muted/50 mb-4 block" aria-hidden="true">videocam_off</span>
+                                <h3 class="text-lg font-medium mb-2">Camera inactive</h3>
+                                <p class="text-wave-text-muted">Click Start Camera to begin</p>
+                            </div>
+                        </div>
+
+                        <!-- Preview Mode Overlay (when tracking is off) -->
+                        <div id="previewOverlay" class="absolute inset-0 flex items-center justify-center bg-wave-surface/90 z-5 hidden">
+                            <div class="text-center p-8">
+                                <span class="material-symbols-outlined text-6xl text-wave-info/50 mb-4 block" aria-hidden="true">preview</span>
+                                <h3 class="text-lg font-medium mb-2">Preview Mode</h3>
+                                <p class="text-wave-text-muted">Camera active — click <span class="text-wave-accent font-medium">Tracking</span> to start hand detection</p>
+                            </div>
+                        </div>
+
+                        <!-- Tracking Status Indicator -->
+                        <div id="trackingIndicator" class="absolute top-3 right-3 z-20 flex items-center gap-1.5 px-2 py-1 bg-black/60 backdrop-blur-sm border border-wave-border rounded-full text-xs hidden">
+                            <span class="w-1.5 h-1.5 rounded-full bg-wave-danger" id="trackingIndicatorDot"></span>
+                            <span class="text-wave-text" id="trackingIndicatorText">Detecting...</span>
+                        </div>
+                    </div>
+
+                    <!-- Landmark Info (Debug) -->
+                    <div id="landmarkInfo" class="mt-3 p-3 bg-wave-interactive/50 border border-wave-border rounded-lg font-mono text-xs text-wave-text-muted hidden">
+                        <div class="flex flex-wrap gap-2">
+                            <span>Landmarks: <span id="landmarkCount" class="text-wave-accent">0</span>/21</span>
+                            <span>Index: <span id="indexTipPos" class="text-wave-text">—, —</span></span>
+                            <span>Thumb: <span id="thumbTipPos" class="text-wave-text">—, —</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Status & Log -->
+                <div class="lg:col-span-5 space-y-4">
+                    <!-- Current Gesture Card -->
+                    <div class="bg-wave-surface border border-wave-border rounded-xl p-6">
+                        <div class="flex items-start justify-between mb-4">
+                            <h2 class="text-xs font-semibold tracking-wider text-wave-text-muted">Current gesture</h2>
+                            <span class="material-symbols-outlined text-wave-text-muted text-lg" aria-hidden="true">gesture</span>
+                        </div>
+
+                        <div id="currentGesture" class="min-h-[120px] flex flex-col items-center justify-center text-center">
+                            <div id="gestureIcon" class="w-24 h-24 mx-auto mb-4 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-6xl text-wave-text-muted/30 transition-colors duration-wave" aria-hidden="true">help</span>
+                            </div>
+                            <h3 id="gestureName" class="text-2xl font-semibold tracking-[-0.045em] text-wave-text mb-1">—</h3>
+                            <p id="gestureDescription" class="text-wave-text-muted text-sm">No hand detected</p>
+                        </div>
+
+                        <!-- Confidence Bar -->
+                        <div class="mt-6 pt-6 border-t border-wave-border">
+                            <div class="flex items-center justify-between text-xs mb-2">
+                                <span class="text-wave-text-muted">Confidence</span>
+                                <span id="gestureConfidence" class="font-mono tabular-nums text-wave-accent">0%</span>
+                            </div>
+                            <div class="w-full h-2 bg-wave-interactive rounded-full overflow-hidden">
+                                <div id="confidenceBar" class="h-full bg-wave-accent rounded-full transition-all duration-100 ease-out" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Log Card -->
+                    <div class="bg-wave-surface border border-wave-border rounded-xl p-6 flex-1 min-h-0 flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xs font-semibold tracking-wider text-wave-text-muted">Action log</h2>
+                            <button id="clearLog" class="p-1.5 text-wave-text-muted hover:text-wave-accent transition-colors rounded hover:bg-wave-interactive" aria-label="Clear action log">
+                                <span class="material-symbols-outlined text-sm">delete_sweep</span>
+                            </button>
+                        </div>
+
+                        <div id="actionLog" class="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                            <div class="text-center text-wave-text-muted/50 py-8 text-sm">
+                                <span class="material-symbols-outlined text-2xl block mb-2" aria-hidden="true">history</span>
+                                Gesture actions appear here
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gesture Reference Card -->
+                    <div class="bg-wave-surface border border-wave-border rounded-xl p-6">
+                        <h2 class="text-xs font-semibold tracking-wider text-wave-text-muted mb-4">Gesture reference</h2>
+                        <div class="space-y-3 text-sm" id="gestureReference">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="fixed bottom-0 left-0 right-0 px-6 py-3 border-t border-wave-border bg-wave-surface/80 backdrop-blur-sm">
+        <div class="max-w-[1400px] mx-auto flex items-center justify-between text-xs text-wave-text-muted">
+            <span>WAVE v1.0.0 — MediaPipe HandLandmarker + Web Speech API</span>
+            <span class="flex items-center gap-4">
+                <span id="modelStatus" class="flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-wave-danger" aria-hidden="true"></span>
+                    Model: Loading...
+                </span>
+            </span>
+        </div>
+    </footer>
+
+    <!-- MediaPipe Scripts & App -->
+    <script type="module">
+      import { HandLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.17/vision_bundle.mjs';
+      window.vision = { HandLandmarker, FilesetResolver };
+      console.log('[WAVE] MediaPipe loaded:', !!window.vision.HandLandmarker);
+    </script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,619 @@
+/* ============================================================
+   WAVE - Gesture Control Web App Styles
+   Technical, precise, calm — night-shift instrument panel
+   ============================================================ */
+
+/* CSS Custom Properties for Theme Tokens */
+:root {
+  --color-bg: #08090a;
+  --color-surface: #0f1011;
+  --color-surface-elevated: #161719;
+  --color-text: #f7f8f8;
+  --color-text-muted: #9297a1;
+  --color-border: rgba(255,255,255,0.09);
+  --color-accent: #00d4ff;
+  --color-accent-dim: rgba(0,212,255,0.5);
+  --color-interactive: #1c1e22;
+  --color-success: #4cb782;
+  --color-warning: #d7a642;
+  --color-danger: #eb5757;
+  --color-info: #70a5eb;
+  --color-focus: #00d4ff;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Berkeley Mono', 'SFMono-Regular', Consolas, monospace;
+  --font-display: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --tracking-display: -0.045em;
+  --tracking-body: 0;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.24);
+  --shadow-md: 0 0 0 1px rgba(255,255,255,0.04), 0 8px 24px rgba(0,0,0,0.28);
+  --shadow-lg: 0 0 0 1px rgba(255,255,255,0.06), 0 16px 48px rgba(0,0,0,0.36);
+
+  --duration: 140ms;
+  --easing: cubic-bezier(0.25,0.46,0.45,0.94);
+
+  --content-max: 1200px;
+  --border-width: 1px;
+  --grid-gap: 16px;
+  --content-inset: 24px;
+}
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  letter-spacing: var(--tracking-body);
+}
+
+/* Focus Styles */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Selection */
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-bg);
+}
+
+/* Scrollbar Styling */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--color-interactive);
+  border-radius: var(--radius-full);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-interactive);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* Firefox */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) var(--color-interactive);
+}
+
+/* Animations - only functional, no decorative loops */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes click-pulse {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.animate-fade-in {
+  animation: fade-in var(--duration) var(--easing) forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up var(--duration) var(--easing) forwards;
+}
+
+.animate-click-pulse {
+  animation: click-pulse 300ms var(--easing) forwards;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Video Feed Styles */
+#webcamVideo {
+  transform: scaleX(-1);
+}
+
+#overlayCanvas {
+  transform: scaleX(-1);
+}
+
+/* Virtual Cursor */
+#virtualCursor {
+  z-index: 10;
+}
+
+#clickAnimation.animate-click-pulse {
+  transform: scale(2.5);
+  opacity: 0;
+}
+
+/* Gesture Icon States */
+#gestureIcon .material-symbols-outlined {
+  transition: color var(--duration) var(--easing);
+}
+
+#gestureIcon.active .material-symbols-outlined {
+  color: var(--color-accent);
+}
+
+#gestureIcon.recognized .material-symbols-outlined {
+  color: var(--color-success);
+}
+
+/* Confidence Bar - solid accent, no gradient */
+#confidenceBar {
+  background: var(--color-accent);
+}
+
+/* Action Log Entries */
+.log-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--color-interactive);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.log-entry.time {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  white-space: nowrap;
+  min-width: 50px;
+}
+
+.log-entry.gesture {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.log-entry.action {
+  color: var(--color-success);
+  font-family: var(--font-mono);
+}
+
+.log-entry.confidence {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+}
+
+/* Gesture Reference Items */
+.gesture-ref-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  transition: background var(--duration) var(--easing), border-color var(--duration) var(--easing);
+  cursor: default;
+}
+
+.gesture-ref-item:hover {
+  background: var(--color-interactive);
+}
+
+.gesture-ref-item.active {
+  background: var(--color-accent-dim);
+  border: 1px solid var(--color-accent);
+}
+
+.gesture-ref-item .gesture-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-interactive);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.gesture-ref-item .gesture-name {
+  flex: 1;
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+.gesture-ref-item .gesture-desc {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  max-width: 140px;
+}
+
+/* Camera Status */
+#cameraStatusDot {
+  transition: background var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+  box-shadow: 0 0 4px currentColor;
+}
+
+#cameraStatusDot.active {
+  background: var(--color-success);
+  box-shadow: 0 0 8px var(--color-success);
+}
+
+/* View Mode Tabs */
+[role="tablist"] {
+  display: inline-flex;
+}
+
+[role="tab"] {
+  border: 1px solid transparent;
+}
+
+[role="tab"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Tracking Indicator */
+#trackingIndicator {
+  animation: fade-in var(--duration) var(--easing) forwards;
+}
+
+#trackingIndicatorDot {
+  transition: background var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+  box-shadow: 0 0 4px currentColor;
+}
+
+#trackingIndicatorDot.bg-wave-success,
+#trackingIndicator.active .bg-wave-success {
+  box-shadow: 0 0 8px var(--color-success);
+}
+
+#trackingDot.active {
+  background: var(--color-success);
+  box-shadow: 0 0 8px var(--color-success);
+}
+
+#trackingDot.bg-wave-warning {
+  box-shadow: 0 0 8px var(--color-warning);
+}
+
+/* View Mode Tabs - active state */
+[role="tab"][aria-selected="true"] {
+  background: var(--color-accent-dim);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+[role="tab"]:not([aria-selected="true"]) {
+  color: var(--color-text-muted);
+}
+
+[role="tab"]:hover:not([aria-selected="true"]) {
+  color: var(--color-text);
+}
+
+/* Preview Overlay */
+#previewOverlay {
+  animation: fade-in var(--duration) var(--easing) forwards;
+}
+
+/* Calibration overlay visible state */
+#calibrationOverlay:not(.hidden) {
+  animation: fade-in var(--duration) var(--easing) forwards;
+}
+
+/* Wave Mode Indicator */
+#waveModeDot {
+  transition: background var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+  box-shadow: 0 0 4px currentColor;
+}
+
+#waveModeDot.active {
+  background: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent);
+}
+
+#waveModeIndicator.active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-dim);
+}
+
+#waveModeIndicator.active .wave-mode-text {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* Calibration Overlay */
+#calibrationProgress {
+  box-shadow: 0 0 8px var(--color-accent);
+}
+
+/* Model Status */
+#modelStatus .w-1\.5 {
+  transition: background var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+}
+
+#modelStatus.loaded .w-1\.5 {
+  background: var(--color-success);
+  box-shadow: 0 0 8px var(--color-success);
+}
+
+/* Button Hover Effects - color only, no transform */
+button:not(:disabled):hover {
+  /* no transform */
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+/* Input Range Styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  cursor: pointer;
+  box-shadow: 0 0 4px var(--color-accent), 0 2px 4px rgba(0,0,0,0.3);
+  transition: box-shadow var(--duration) var(--easing);
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 8px var(--color-accent), 0 4px 8px rgba(0,0,0,0.4);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 4px var(--color-accent), 0 2px 4px rgba(0,0,0,0.3);
+}
+
+input[type="range"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-focus);
+}
+
+/* Landmark Info */
+#landmarkInfo {
+  font-family: var(--font-mono);
+}
+
+/* Main Grid Gap */
+main > div > div {
+  gap: var(--grid-gap);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1024px) {
+  :root {
+    --content-inset: 16px;
+  }
+
+  header {
+    padding: 16px;
+  }
+
+  main {
+    padding-top: 200px;
+    padding-bottom: 80px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .grid-cols-12 {
+    grid-template-columns: 1fr;
+  }
+
+  .lg\:col-span-7,
+  .lg\:col-span-5 {
+    grid-column: span 1;
+  }
+
+  main > div > div {
+    grid-template-rows: auto 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --content-inset: 12px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  .text-2xl {
+    font-size: 1.25rem;
+  }
+
+  header .flex-wrap {
+    gap: 12px;
+  }
+
+  .px-4 {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .py-2 {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .gap-4 {
+    gap: 12px;
+  }
+
+  .gap-3 {
+    gap: 8px;
+  }
+
+  #gestureReference {
+    display: none;
+  }
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  :root {
+    --color-border: rgba(255,255,255,0.3);
+    --color-text-muted: #b0b4be;
+  }
+
+  .glass,
+  .glass-strong {
+    border-width: 2px;
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline-width: 3px;
+  }
+}
+
+/* Print Styles */
+@media print {
+  header,
+  footer,
+  button,
+  input[type="range"] {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+
+  .glass,
+  .glass-strong {
+    background: white;
+    border: 1px solid #ccc;
+    box-shadow: none;
+  }
+}
+
+/* ============================================================
+   Utility Classes
+   ============================================================ */
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+.tracking-display {
+  letter-spacing: var(--tracking-display);
+}
+
+.tracking-body {
+  letter-spacing: var(--tracking-body);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.max-w-prose {
+  max-width: 65ch;
+}
+
+/* Layout Helpers */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.grid-center {
+  display: grid;
+  place-items: center;
+}
+
+/* Visually Hidden */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Focus Ring for Custom Elements */
+.focus-ring:focus-visible {
+  outline: none;
+  ring: 2px;
+  ring-color: var(--color-focus);
+  ring-offset: 2px;
+  ring-offset-color: var(--color-bg);
+}
+
+/* Smooth Transitions - specific properties only */
+.transition-smooth {
+  transition: color var(--duration) var(--easing),
+              background-color var(--duration) var(--easing),
+              border-color var(--duration) var(--easing),
+              opacity var(--duration) var(--easing),
+              transform var(--duration) var(--easing);
+}
+
+/* Hardware Acceleration */
+.gpu-accelerated {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* ============================================================
+   End of Styles
+   ============================================================ */
