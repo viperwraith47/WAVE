@@ -71,7 +71,7 @@
     </script>
 
     <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Material Symbols -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined:FILL@0;wght@400;GRAD@0;opsz@24" rel="stylesheet">
@@ -106,8 +106,8 @@
             --unslop-text-2xl: 1.5rem;
             --unslop-text-3xl: clamp(1.75rem, 2.4vw, 2.25rem);
             --unslop-text-4xl: clamp(2.25rem, 5vw, 2.75rem);
-            --unslop-tracking-display: -0.045em;
-            --unslop-tracking-body: -0.011em;
+            --unslop-tracking-display: -0.03em;
+            --unslop-tracking-body: 0;
             --unslop-radius-sm: 4px;
             --unslop-radius-md: 6px;
             --unslop-radius-lg: 8px;
@@ -172,8 +172,8 @@
         h1, h2, h3, h4, h5, h6 {
             font-family: var(--unslop-font-display);
             letter-spacing: var(--unslop-tracking-display);
-            line-height: 1.15;
-            font-weight: 600;
+            line-height: 1.1;
+            font-weight: 500;
             color: var(--unslop-color-text);
         }
 
@@ -216,11 +216,11 @@
             background: var(--unslop-color-text-muted);
         }
 
-        /* Entrance animation */
+        /* Single entrance animation */
         @keyframes entrance {
             from {
                 opacity: 0;
-                transform: translateY(12px);
+                transform: translateY(8px);
             }
             to {
                 opacity: 1;
@@ -229,32 +229,15 @@
         }
 
         .entrance {
-            animation: entrance 400ms var(--unslop-easing) forwards;
+            animation: entrance 350ms var(--unslop-easing) forwards;
             opacity: 0;
         }
-
-        .entrance-delay-1 { animation-delay: 80ms; }
-        .entrance-delay-2 { animation-delay: 160ms; }
-        .entrance-delay-3 { animation-delay: 240ms; }
-        .entrance-delay-4 { animation-delay: 320ms; }
-        .entrance-delay-5 { animation-delay: 400ms; }
 
         @media (prefers-reduced-motion: reduce) {
             .entrance {
                 animation: none;
                 opacity: 1;
             }
-        }
-
-        /* Wave logo SVG animation */
-        @keyframes pulse-ring {
-            0% { transform: scale(1); opacity: 0.3; }
-            100% { transform: scale(1.6); opacity: 0; }
-        }
-
-        .wave-logo-ring {
-            animation: pulse-ring 2.5s ease-out infinite;
-            transform-origin: center;
         }
 
         /* Button styles */
@@ -361,13 +344,6 @@
             border-radius: var(--unslop-radius-lg);
         }
 
-        .card-elevated {
-            background-color: var(--unslop-color-surface-elevated);
-            border: 1px solid var(--unslop-color-border);
-            border-radius: var(--unslop-radius-lg);
-            box-shadow: var(--unslop-shadow-md);
-        }
-
         /* Section spacing */
         .section {
             padding: var(--unslop-space-64) var(--unslop-content-inset);
@@ -421,24 +397,21 @@
             border-bottom-color: transparent;
         }
 
-        /* Badge */
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 10px;
-            font-size: var(--unslop-text-xs);
-            font-weight: 500;
-            line-height: 1.4;
-            border-radius: var(--unslop-radius-full);
-            background-color: var(--unslop-color-interactive);
-            border: 1px solid var(--unslop-color-border);
-            color: var(--unslop-color-text-muted);
+        /* Status dot - signature element */
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--unslop-color-danger);
+            flex-shrink: 0;
         }
 
-        .badge-accent {
-            background-color: rgba(94, 106, 210, 0.15);
-            border-color: rgba(94, 106, 210, 0.3);
-            color: var(--unslop-color-accent);
+        .status-dot.active {
+            background-color: var(--unslop-color-success);
+        }
+
+        .status-dot.pending {
+            background-color: var(--unslop-color-warning);
         }
 
         /* Feature grid */
@@ -456,7 +429,7 @@
 
         @media (min-width: 1024px) {
             .feature-grid {
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: 1.5fr 1fr 1fr;
             }
         }
 
@@ -469,20 +442,32 @@
 
         @media (min-width: 768px) {
             .download-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .download-grid {
+                grid-template-columns: 1fr 1.2fr;
+            }
+        }
+
+        /* Tech grid */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--unslop-space-24);
+        }
+
+        @media (min-width: 640px) {
+            .tech-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
 
-        /* Stats row */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: var(--unslop-space-16);
-        }
-
-        @media (min-width: 768px) {
-            .stats-grid {
-                grid-template-columns: repeat(4, 1fr);
+        @media (min-width: 1024px) {
+            .tech-grid {
+                grid-template-columns: 1.2fr 1fr 1fr;
             }
         }
 
@@ -512,14 +497,18 @@
 
         .gesture-icon {
             flex-shrink: 0;
-            width: 48px;
-            height: 48px;
+            width: 44px;
+            height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
             background-color: var(--unslop-color-interactive);
             border: 1px solid var(--unslop-color-border);
             border-radius: var(--unslop-radius-md);
+            color: var(--unslop-color-text-muted);
+        }
+
+        .gesture-icon.accent {
             color: var(--unslop-color-accent);
         }
 
@@ -530,7 +519,7 @@
 
         .gesture-name {
             font-size: var(--unslop-text-sm);
-            font-weight: 600;
+            font-weight: 500;
             line-height: 1.4;
             color: var(--unslop-color-text);
             margin-bottom: 2px;
@@ -560,7 +549,7 @@
             right: 0;
             z-index: 40;
             padding: var(--unslop-space-16) var(--unslop-content-inset);
-            background-color: rgba(15, 16, 17, 0.8);
+            background-color: rgba(15, 16, 17, 0.85);
             backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--unslop-color-border);
         }
@@ -585,7 +574,7 @@
 
         .site-logo-text {
             font-size: var(--unslop-text-xl);
-            font-weight: 600;
+            font-weight: 500;
             line-height: 1.2;
             letter-spacing: var(--unslop-tracking-display);
             color: var(--unslop-color-text);
@@ -630,13 +619,13 @@
 
         /* Hero section */
         .hero {
-            padding-top: calc(var(--unslop-space-64) + 72px);
+            padding-top: calc(var(--unslop-space-64) + 64px);
             padding-bottom: var(--unslop-space-64);
         }
 
         @media (max-width: 768px) {
             .hero {
-                padding-top: calc(var(--unslop-space-48) + 64px);
+                padding-top: calc(var(--unslop-space-48) + 56px);
                 padding-bottom: var(--unslop-space-48);
             }
         }
@@ -645,12 +634,13 @@
             display: grid;
             grid-template-columns: 1fr;
             gap: var(--unslop-space-48);
-            align-items: center;
+            align-items: start;
         }
 
         @media (min-width: 1024px) {
             .hero .container {
-                grid-template-columns: 1.2fr 0.8fr;
+                grid-template-columns: 1.1fr 0.9fr;
+                align-items: center;
             }
         }
 
@@ -658,16 +648,9 @@
             max-width: 52ch;
         }
 
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: var(--unslop-space-8);
-            margin-bottom: var(--unslop-space-24);
-        }
-
         .hero-title {
             margin-bottom: var(--unslop-space-16);
-            font-weight: 700;
+            font-weight: 500;
         }
 
         .hero-description {
@@ -702,7 +685,7 @@
         .hero-stat-value {
             font-family: var(--unslop-font-display);
             font-size: var(--unslop-text-3xl);
-            font-weight: 700;
+            font-weight: 500;
             line-height: 1.1;
             letter-spacing: var(--unslop-tracking-display);
             color: var(--unslop-color-text);
@@ -714,7 +697,7 @@
             color: var(--unslop-color-text-muted);
         }
 
-        /* Hero visual - interactive canvas area */
+        /* Hero visual - product preview */
         .hero-visual {
             position: relative;
             aspect-ratio: 4 / 3;
@@ -733,13 +716,75 @@
                 linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
             background-size: 40px 40px;
             pointer-events: none;
+            z-index: 1;
         }
 
-        .hero-visual-canvas {
+        /* Product preview elements */
+        .preview-video {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        .preview-skeleton {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .preview-cursor {
+            position: absolute;
+            z-index: 3;
+            pointer-events: none;
+            transition: transform 60ms ease-out;
+        }
+
+        .preview-cursor-ring {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--unslop-color-accent);
+            border-radius: 50%;
+            background-color: rgba(94, 106, 210, 0.15);
+        }
+
+        .preview-cursor-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background-color: var(--unslop-color-accent);
+            border-radius: 50%;
+        }
+
+        .preview-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background-color: rgba(15, 16, 17, 0.9);
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-full);
+            font-size: var(--unslop-text-xs);
+            font-weight: 500;
+            color: var(--unslop-color-text-muted);
+        }
+
+        .preview-landmarks {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
         }
 
         /* Section headers */
@@ -755,15 +800,15 @@
 
         .section-label {
             font-size: var(--unslop-text-xs);
-            font-weight: 600;
-            letter-spacing: 0.08em;
+            font-weight: 500;
+            letter-spacing: 0.05em;
             text-transform: uppercase;
             color: var(--unslop-color-accent);
             margin-bottom: var(--unslop-space-12);
         }
 
         .section-title {
-            font-weight: 700;
+            font-weight: 500;
         }
 
         .section-description {
@@ -785,22 +830,9 @@
             padding: var(--unslop-space-24);
         }
 
-        .feature-icon {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: var(--unslop-color-interactive);
-            border: 1px solid var(--unslop-color-border);
-            border-radius: var(--unslop-radius-md);
-            color: var(--unslop-color-accent);
-            margin-bottom: var(--unslop-space-16);
-        }
-
         .feature-title {
             font-size: var(--unslop-text-lg);
-            font-weight: 600;
+            font-weight: 500;
             line-height: 1.3;
             margin-bottom: var(--unslop-space-8);
         }
@@ -823,17 +855,6 @@
             flex-direction: column;
         }
 
-        .download-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--unslop-color-accent), var(--unslop-color-info));
-            border-radius: var(--unslop-radius-lg) var(--unslop-radius-lg) 0 0;
-        }
-
         .download-platform {
             display: flex;
             align-items: center;
@@ -842,16 +863,20 @@
         }
 
         .download-platform-icon {
-            width: 48px;
-            height: 48px;
+            width: 44px;
+            height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
             background-color: var(--unslop-color-interactive);
             border: 1px solid var(--unslop-color-border);
             border-radius: var(--unslop-radius-md);
-            color: var(--unslop-color-accent);
+            color: var(--unslop-color-text-muted);
             flex-shrink: 0;
+        }
+
+        .download-platform-icon.accent {
+            color: var(--unslop-color-accent);
         }
 
         .download-platform-info {
@@ -860,7 +885,7 @@
 
         .download-platform-name {
             font-size: var(--unslop-text-lg);
-            font-weight: 600;
+            font-weight: 500;
             line-height: 1.3;
             color: var(--unslop-color-text);
         }
@@ -890,9 +915,9 @@
 
         .download-feature svg {
             flex-shrink: 0;
-            width: 20px;
-            height: 20px;
-            color: var(--unslop-color-success);
+            width: 18px;
+            height: 18px;
+            color: var(--unslop-color-text-muted);
             margin-top: 2px;
         }
 
@@ -916,31 +941,13 @@
             background-color: var(--unslop-color-background);
         }
 
-        .tech-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: var(--unslop-space-24);
-        }
-
-        @media (min-width: 640px) {
-            .tech-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (min-width: 1024px) {
-            .tech-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
         .tech-card {
             padding: var(--unslop-space-24);
         }
 
         .tech-title {
             font-size: var(--unslop-text-lg);
-            font-weight: 600;
+            font-weight: 500;
             line-height: 1.3;
             margin-bottom: var(--unslop-space-16);
         }
@@ -962,8 +969,97 @@
 
         .tech-item svg {
             flex-shrink: 0;
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
+            color: var(--unslop-color-text-muted);
+        }
+
+        /* Keyboard shortcuts */
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--unslop-space-16);
+        }
+
+        @media (min-width: 640px) {
+            .shortcuts-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .shortcuts-card {
+            padding: var(--unslop-space-24);
+        }
+
+        .shortcuts-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--unslop-text-sm);
+        }
+
+        .shortcuts-table td {
+            padding: var(--unslop-space-8) var(--unslop-space-12);
+            text-align: left;
+            border: 1px solid var(--unslop-color-border);
+        }
+
+        .shortcuts-table td:first-child {
+            color: var(--unslop-color-text);
+            font-family: var(--unslop-font-mono);
+            background-color: var(--unslop-color-interactive);
+            width: 120px;
+        }
+
+        .shortcuts-table td:last-child {
+            color: var(--unslop-color-text-muted);
+        }
+
+        /* Privacy section */
+        .privacy-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--unslop-space-24);
+        }
+
+        @media (min-width: 768px) {
+            .privacy-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .privacy-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .privacy-card {
+            padding: var(--unslop-space-24);
+        }
+
+        .privacy-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--unslop-color-interactive);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-md);
+            color: var(--unslop-color-text-muted);
+            margin-bottom: var(--unslop-space-16);
+        }
+
+        .privacy-title {
+            font-size: var(--unslop-text-lg);
+            font-weight: 500;
+            line-height: 1.3;
+            margin-bottom: var(--unslop-space-8);
+        }
+
+        .privacy-desc {
+            font-size: var(--unslop-text-sm);
+            line-height: 1.6;
             color: var(--unslop-color-text-muted);
         }
 
@@ -1047,11 +1143,22 @@
             color: var(--unslop-color-text-muted);
         }
 
-        /* Reduced motion */
-        @media (prefers-reduced-motion: reduce) {
-            .hero-visual-canvas {
-                display: none;
-            }
+        /* Skeleton drawing for preview */
+        .skeleton-bone {
+            stroke: var(--unslop-color-accent);
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            opacity: 0.6;
+        }
+
+        .skeleton-joint {
+            fill: var(--unslop-color-accent);
+            opacity: 0.8;
+        }
+
+        .skeleton-joint.tip {
+            fill: var(--unslop-color-text);
+            opacity: 1;
         }
     </style>
 </head>
@@ -1061,9 +1168,8 @@
         <div class="container">
             <a href="#top" class="site-logo" aria-label="WAVE - Home">
                 <svg class="w-10 h-10 text-[var(--unslop-color-accent)]" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path class="wave-logo-ring" d="M4 20 C8 12, 16 12, 20 20 C24 28, 28 20, 28 20" fill="none"/>
+                    <path d="M4 20 C8 12, 16 12, 20 20 C24 28, 28 20, 28 20" fill="none"/>
                     <circle cx="20" cy="20" r="2.5" fill="currentColor" opacity="0.8"/>
-                    <circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
                 </svg>
                 <div>
                     <span class="site-logo-text">WAVE</span>
@@ -1085,25 +1191,19 @@
         <!-- Hero Section -->
         <section class="hero" aria-labelledby="hero-title">
             <div class="container">
-                <div class="hero-content">
-                    <div class="hero-badge entrance">
-                        <span class="badge badge-accent">Version 1.0.0</span>
-                        <span class="badge">Local-first</span>
-                        <span class="badge">No build required</span>
-                    </div>
-
-                    <h1 id="hero-title" class="hero-title entrance entrance-delay-1">
+                <div class="hero-content entrance">
+                    <h1 id="hero-title" class="hero-title">
                         Wave your hand.<br>Control the web.
                     </h1>
 
-                    <p class="hero-description entrance entrance-delay-2">
-                        WAVE brings Iron Man-style gesture control to your browser. Point, pinch, wave — navigate any website using only your hands. Built with MediaPipe HandLandmarker, running entirely locally with zero data leaving your device.
+                    <p class="hero-description">
+                        WAVE lets you control any website with hand gestures — point to move, pinch to click, wave to scroll. MediaPipe HandLandmarker runs entirely in your browser. Zero data leaves your device.
                     </p>
 
-                    <div class="hero-actions entrance entrance-delay-3">
+                    <div class="hero-actions">
                         <a href="WAVE-web/" class="btn-primary">
-                            <span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span>
-                            Launch Web App
+                            <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                            Open Web App
                         </a>
                         <a href="#downloads" class="btn-secondary">
                             <span class="material-symbols-outlined" aria-hidden="true">download</span>
@@ -1111,13 +1211,13 @@
                         </a>
                     </div>
 
-                    <div class="hero-stats entrance entrance-delay-4">
+                    <div class="hero-stats">
                         <div class="hero-stat">
                             <span class="hero-stat-value tabular-nums">7</span>
                             <span class="hero-stat-label">Gestures</span>
                         </div>
                         <div class="hero-stat">
-                            <span class="hero-stat-value tabular-nums">< 100ms</span>
+                            <span class="hero-stat-value tabular-nums">&lt;100ms</span>
                             <span class="hero-stat-label">Latency</span>
                         </div>
                         <div class="hero-stat">
@@ -1131,8 +1231,65 @@
                     </div>
                 </div>
 
-                <div class="hero-visual entrance entrance-delay-5" aria-hidden="true">
-                    <canvas class="hero-visual-canvas" id="heroCanvas"></canvas>
+                <div class="hero-visual entrance" aria-hidden="true" style="animation-delay: 120ms;">
+                    <!-- Product preview: simulated WAVE web app interface -->
+                    <div class="preview-status" id="previewStatus">
+                        <span class="status-dot" id="previewStatusDot"></span>
+                        <span id="previewStatusText">Camera off</span>
+                    </div>
+
+                    <!-- Simulated video feed placeholder -->
+                    <div class="preview-video" style="background: linear-gradient(135deg, var(--unslop-color-surface) 0%, var(--unslop-color-interactive) 100%);"></div>
+
+                    <!-- Hand skeleton overlay (static SVG representing detected hand) -->
+                    <svg class="preview-skeleton" viewBox="0 0 640 480" preserveAspectRatio="none">
+                        <!-- Wrist to palm -->
+                        <line class="skeleton-bone" x1="320" y1="380" x2="320" y2="300"/>
+                        <!-- Thumb -->
+                        <line class="skeleton-bone" x1="320" y1="300" x2="270" y2="280"/>
+                        <line class="skeleton-bone" x1="270" y1="280" x2="240" y2="250"/>
+                        <line class="skeleton-bone" x1="240" y1="250" x2="220" y2="220"/>
+                        <!-- Index finger -->
+                        <line class="skeleton-bone" x1="320" y1="300" x2="330" y2="220"/>
+                        <line class="skeleton-bone" x1="330" y1="220" x2="335" y2="160"/>
+                        <line class="skeleton-bone" x1="335" y1="160" x2="338" y2="110"/>
+                        <!-- Middle finger -->
+                        <line class="skeleton-bone" x1="320" y1="300" x2="355" y2="210"/>
+                        <line class="skeleton-bone" x1="355" y1="210" x2="365" y2="140"/>
+                        <line class="skeleton-bone" x1="365" y1="140" x2="370" y2="80"/>
+                        <!-- Ring finger -->
+                        <line class="skeleton-bone" x1="320" y1="300" x2="380" y2="220"/>
+                        <line class="skeleton-bone" x1="380" y1="220" x2="390" y2="155"/>
+                        <line class="skeleton-bone" x1="390" y1="155" x2="395" y2="100"/>
+                        <!-- Pinky -->
+                        <line class="skeleton-bone" x1="320" y1="300" x2="400" y2="240"/>
+                        <line class="skeleton-bone" x1="400" y1="240" x2="405" y2="185"/>
+                        <line class="skeleton-bone" x1="405" y1="185" x2="408" y2="140"/>
+                        <!-- Joints -->
+                        <circle class="skeleton-joint" cx="320" cy="380" r="4"/>
+                        <circle class="skeleton-joint" cx="320" cy="300" r="4"/>
+                        <circle class="skeleton-joint" cx="270" cy="280" r="3"/>
+                        <circle class="skeleton-joint" cx="240" cy="250" r="3"/>
+                        <circle class="skeleton-joint tip" cx="220" cy="220" r="4"/>
+                        <circle class="skeleton-joint" cx="330" cy="220" r="3"/>
+                        <circle class="skeleton-joint" cx="335" cy="160" r="3"/>
+                        <circle class="skeleton-joint tip" cx="338" cy="110" r="4"/>
+                        <circle class="skeleton-joint" cx="355" cy="210" r="3"/>
+                        <circle class="skeleton-joint" cx="365" cy="140" r="3"/>
+                        <circle class="skeleton-joint tip" cx="370" cy="80" r="4"/>
+                        <circle class="skeleton-joint" cx="380" cy="220" r="3"/>
+                        <circle class="skeleton-joint" cx="390" cy="155" r="3"/>
+                        <circle class="skeleton-joint tip" cx="395" cy="100" r="4"/>
+                        <circle class="skeleton-joint" cx="400" cy="240" r="3"/>
+                        <circle class="skeleton-joint" cx="405" cy="185" r="3"/>
+                        <circle class="skeleton-joint tip" cx="408" cy="140" r="4"/>
+                    </svg>
+
+                    <!-- Virtual cursor (index fingertip) -->
+                    <div class="preview-cursor" id="previewCursor" style="left: 338px; top: 110px; transform: translate(-50%, -50%);">
+                        <div class="preview-cursor-ring"></div>
+                        <div class="preview-cursor-dot"></div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1143,54 +1300,36 @@
                 <header class="section-header">
                     <span class="section-label">Features</span>
                     <h2 id="features-title" class="section-title">Built for precision control</h2>
-                    <p class="section-description">Every feature serves the interaction — no decorative chrome, no unnecessary abstraction.</p>
+                    <p class="section-description">Every feature serves the interaction. No decorative chrome, no unnecessary abstraction.</p>
                 </header>
 
                 <div class="feature-grid">
                     <article class="card feature-card">
-                        <div class="feature-icon" aria-hidden="true">
-                            <span class="material-symbols-outlined text-3xl">touch_app</span>
-                        </div>
                         <h3 class="feature-title">7 Distinct Gestures</h3>
-                        <p class="feature-description">Open Palm, Pinch, Pinch+Drag, Peace Sign, Fist, Thumbs Up, and Wave Mode Toggle — each mapped to a deliberate browser action.</p>
+                        <p class="feature-description">Open Palm, Pinch, Pinch+Drag, Peace Sign, Fist, Thumbs Up, Wave Mode Toggle — each mapped to a deliberate browser action.</p>
                     </article>
 
                     <article class="card feature-card">
-                        <div class="feature-icon" aria-hidden="true">
-                            <span class="material-symbols-outlined text-3xl">mouse</span>
-                        </div>
                         <h3 class="feature-title">Virtual Cursor</h3>
                         <p class="feature-description">Smooth index-finger tracking with exponential moving average smoothing. Sub-pixel precision with configurable sensitivity.</p>
                     </article>
 
                     <article class="card feature-card">
-                        <div class="feature-icon" aria-hidden="true">
-                            <span class="material-symbols-outlined text-3xl">record_voice_over</span>
-                        </div>
                         <h3 class="feature-title">Voice Feedback</h3>
                         <p class="feature-description">Web Speech API announces each recognized gesture. Works offline after first load — no cloud dependency.</p>
                     </article>
 
                     <article class="card feature-card">
-                        <div class="feature-icon" aria-hidden="true">
-                            <span class="material-symbols-outlined text-3xl">straighten</span>
-                        </div>
                         <h3 class="feature-title">Personal Calibration</h3>
                         <p class="feature-description">Hold Open Palm for 2 seconds to set your hand scale. Adapts to distance, lighting, and hand size automatically.</p>
                     </article>
 
                     <article class="card feature-card">
-                        <div class="feature-icon" aria-hidden="true">
-                            <span class="material-symbols-outlined text-3xl">save</span>
-                        </div>
                         <h3 class="feature-title">Persistent Settings</h3>
                         <p class="feature-description">Sensitivity, calibration data, and wave mode preference saved to localStorage. Restores instantly on return visits.</p>
                     </article>
 
                     <article class="card feature-card">
-                        <div class="feature-icon" aria-hidden="true">
-                            <span class="material-symbols-outlined text-3xl">speed</span>
-                        </div>
                         <h3 class="feature-title">Live Performance Stats</h3>
                         <p class="feature-description">Real-time FPS counter, hand detection confidence, and gesture confidence bar. Tabular numerals for stable reading.</p>
                     </article>
@@ -1209,67 +1348,67 @@
 
                 <div class="gesture-list">
                     <article class="gesture-item">
-                        <div class="gesture-icon" aria-hidden="true">
+                        <div class="gesture-icon accent" aria-hidden="true">
                             <span class="material-symbols-outlined text-2xl">open_with</span>
                         </div>
                         <div class="gesture-content">
-                            <h3 class="gesture-name">Open Palm <span class="gesture-key">✋</span></h3>
+                            <h3 class="gesture-name">Open Palm <span class="gesture-key">Space</span></h3>
                             <p class="gesture-desc">Move cursor / Wake tracking. Index fingertip controls virtual cursor position.</p>
                         </div>
                     </article>
 
                     <article class="gesture-item">
-                        <div class="gesture-icon" aria-hidden="true">
+                        <div class="gesture-icon accent" aria-hidden="true">
                             <span class="material-symbols-outlined text-2xl">pinch</span>
                         </div>
                         <div class="gesture-content">
-                            <h3 class="gesture-name">Pinch <span class="gesture-key">🤏</span></h3>
-                            <p class="gesture-desc">Click. Thumb + index tips touch (< 5cm normalized). Simulates mouse click at cursor position.</p>
+                            <h3 class="gesture-name">Pinch <span class="gesture-key">Click</span></h3>
+                            <p class="gesture-desc">Click. Thumb + index tips touch. Simulates mouse click at cursor position.</p>
                         </div>
                     </article>
 
                     <article class="gesture-item">
-                        <div class="gesture-icon" aria-hidden="true">
+                        <div class="gesture-icon accent" aria-hidden="true">
                             <span class="material-symbols-outlined text-2xl">drag_indicator</span>
                         </div>
                         <div class="gesture-content">
-                            <h3 class="gesture-name">Pinch + Drag <span class="gesture-key">🤏➡️</span></h3>
+                            <h3 class="gesture-name">Pinch + Drag <span class="gesture-key">Hold + Move</span></h3>
                             <p class="gesture-desc">Drag / Scroll. Hold pinch, move vertically. Scrolls page smoothly with momentum.</p>
                         </div>
                     </article>
 
                     <article class="gesture-item">
-                        <div class="gesture-icon" aria-hidden="true">
+                        <div class="gesture-icon accent" aria-hidden="true">
                             <span class="material-symbols-outlined text-2xl">keyboard_double_arrow_up</span>
                         </div>
                         <div class="gesture-content">
-                            <h3 class="gesture-name">Peace Sign <span class="gesture-key">✌️</span></h3>
+                            <h3 class="gesture-name">Peace Sign <span class="gesture-key">↑</span></h3>
                             <p class="gesture-desc">Scroll up. Index + middle fingers extended. Smooth upward page scroll.</p>
                         </div>
                     </article>
 
                     <article class="gesture-item">
-                        <div class="gesture-icon" aria-hidden="true">
+                        <div class="gesture-icon accent" aria-hidden="true">
                             <span class="material-symbols-outlined text-2xl">pan_tool</span>
                         </div>
                         <div class="gesture-content">
-                            <h3 class="gesture-name">Fist <span class="gesture-key">✊</span></h3>
+                            <h3 class="gesture-name">Fist <span class="gesture-key">Esc</span></h3>
                             <p class="gesture-desc">Pause / Stop. All fingers curled. Hides cursor, pauses hand tracking entirely.</p>
                         </div>
                     </article>
 
                     <article class="gesture-item">
-                        <div class="gesture-icon" aria-hidden="true">
+                        <div class="gesture-icon accent" aria-hidden="true">
                             <span class="material-symbols-outlined text-2xl">thumb_up</span>
                         </div>
                         <div class="gesture-content">
-                            <h3 class="gesture-name">Thumbs Up <span class="gesture-key">👍</span></h3>
-                            <p class="gesture-desc">Send / Enter. Thumb extended upward. Simulates Enter key press for forms, search, confirm.</p>
+                            <h3 class="gesture-name">Thumbs Up <span class="gesture-key">Enter</span></h3>
+                            <p class="gesture-desc">Send / Enter. Thumb extended upward. Simulates Enter key for forms, search, confirm.</p>
                         </div>
                     </article>
 
                     <article class="gesture-item">
-                        <div class="gesture-icon" aria-hidden="true">
+                        <div class="gesture-icon accent" aria-hidden="true">
                             <span class="material-symbols-outlined text-2xl">waves</span>
                         </div>
                         <div class="gesture-content">
@@ -1292,9 +1431,9 @@
 
                 <div class="download-grid">
                     <!-- Web App Card -->
-                    <article class="card-elevated download-card">
+                    <article class="card download-card">
                         <div class="download-platform">
-                            <div class="download-platform-icon" aria-hidden="true">
+                            <div class="download-platform-icon accent" aria-hidden="true">
                                 <span class="material-symbols-outlined text-3xl">web</span>
                             </div>
                             <div class="download-platform-info">
@@ -1335,9 +1474,9 @@
                     </article>
 
                     <!-- macOS App Card -->
-                    <article class="card-elevated download-card">
+                    <article class="card download-card">
                         <div class="download-platform">
-                            <div class="download-platform-icon" aria-hidden="true">
+                            <div class="download-platform-icon accent" aria-hidden="true">
                                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
                                     <path d="M8 21h8"></path>
@@ -1429,7 +1568,7 @@
                             </li>
                             <li class="tech-item">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-                                <span>Inter font (self-hosted via Google Fonts)</span>
+                                <span>Inter font (via Google Fonts)</span>
                             </li>
                             <li class="tech-item">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
@@ -1472,48 +1611,48 @@
                     <p class="section-description">Every gesture action has a keyboard equivalent for accessibility and testing.</p>
                 </header>
 
-                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--unslop-space-16); max-width: 600px; margin: 0 auto;">
-                    <div class="card" style="padding: var(--unslop-space-24);">
-                        <table style="width: 100%; border-collapse: collapse; font-size: var(--unslop-text-sm);">
+                <div class="shortcuts-grid">
+                    <div class="card shortcuts-card">
+                        <table class="shortcuts-table">
                             <tbody>
                                 <tr>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">Space</td>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Start / Stop Camera</td>
+                                    <td>Space</td>
+                                    <td>Start / Stop Camera</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">C</td>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Start Calibration</td>
+                                    <td>C</td>
+                                    <td>Start Calibration</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">W</td>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Toggle Wave Mode</td>
+                                    <td>W</td>
+                                    <td>Toggle Wave Mode</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">Escape</td>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Stop Drag, Hide Cursor</td>
+                                    <td>Esc</td>
+                                    <td>Stop Drag, Hide Cursor</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
 
-                    <div class="card" style="padding: var(--unslop-space-24);">
-                        <table style="width: 100%; border-collapse: collapse; font-size: var(--unslop-text-sm);">
+                    <div class="card shortcuts-card">
+                        <table class="shortcuts-table">
                             <tbody>
                                 <tr>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">← / →</td>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Adjust Sensitivity</td>
+                                    <td>← / →</td>
+                                    <td>Adjust Sensitivity</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">P</td>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Toggle Preview Mode</td>
+                                    <td>P</td>
+                                    <td>Toggle Preview Mode</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">R</td>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Reset Calibration</td>
+                                    <td>R</td>
+                                    <td>Reset Calibration</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">M</td>
-                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Mute / Unmute Voice</td>
+                                    <td>M</td>
+                                    <td>Mute / Unmute Voice</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1530,48 +1669,38 @@
                     <h2 id="privacy-title" class="section-title">Your data never leaves your device</h2>
                 </header>
 
-                <div class="card" style="padding: var(--unslop-space-32); max-width: 800px; margin: 0 auto; text-align: left;">
-                    <div style="display: grid; grid-template-columns: 1fr; gap: var(--unslop-space-24);">
-                        <div class="flex" style="gap: var(--unslop-space-16);">
-                            <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-[rgba(94,106,210,0.15)] border border-[rgba(94,106,210,0.3)] rounded-lg" aria-hidden="true">
-                                <span class="material-symbols-outlined text-xl" style="color: var(--unslop-color-accent);">shield</span>
-                            </div>
-                            <div>
-                                <h3 style="font-size: var(--unslop-text-lg); font-weight: 600; margin-bottom: var(--unslop-space-4);">No network requests</h3>
-                                <p style="color: var(--unslop-color-text-muted); line-height: 1.6;">After initial CDN loads (Tailwind, MediaPipe, fonts), WAVE makes zero network calls. No analytics, no telemetry, no tracking.</p>
-                            </div>
+                <div class="privacy-grid">
+                    <article class="card privacy-card">
+                        <div class="privacy-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-xl">shield</span>
                         </div>
+                        <h3 class="privacy-title">No network requests</h3>
+                        <p class="privacy-desc">After initial CDN loads (Tailwind, MediaPipe, fonts), WAVE makes zero network calls. No analytics, no telemetry, no tracking.</p>
+                    </article>
 
-                        <div class="flex" style="gap: var(--unslop-space-16);">
-                            <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-[rgba(94,106,210,0.15)] border border-[rgba(94,106,210,0.3)] rounded-lg" aria-hidden="true">
-                                <span class="material-symbols-outlined text-xl" style="color: var(--unslop-color-accent);">camera</span>
-                            </div>
-                            <div>
-                                <h3 style="font-size: var(--unslop-text-lg); font-weight: 600; margin-bottom: var(--unslop-space-4);">Camera stays local</h3>
-                                <p style="color: var(--unslop-color-text-muted); line-height: 1.6;">MediaPipe processes video frames entirely in your browser via WebGL. No frames are uploaded, recorded, or transmitted.</p>
-                            </div>
+                    <article class="card privacy-card">
+                        <div class="privacy-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-xl">camera</span>
                         </div>
+                        <h3 class="privacy-title">Camera stays local</h3>
+                        <p class="privacy-desc">MediaPipe processes video frames entirely in your browser via WebGL. No frames are uploaded, recorded, or transmitted.</p>
+                    </article>
 
-                        <div class="flex" style="gap: var(--unslop-space-16);">
-                            <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-[rgba(94,106,210,0.15)] border border-[rgba(94,106,210,0.3)] rounded-lg" aria-hidden="true">
-                                <span class="material-symbols-outlined text-xl" style="color: var(--unslop-color-accent);">storage</span>
-                            </div>
-                            <div>
-                                <h3 style="font-size: var(--unslop-text-lg); font-weight: 600; margin-bottom: var(--unslop-space-4);">localStorage only</h3>
-                                <p style="color: var(--unslop-color-text-muted); line-height: 1.6;">Only preferences persist: sensitivity, calibration scale, wave mode, voice settings. No biometric data, no gesture history.</p>
-                            </div>
+                    <article class="card privacy-card">
+                        <div class="privacy-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-xl">storage</span>
                         </div>
+                        <h3 class="privacy-title">localStorage only</h3>
+                        <p class="privacy-desc">Only preferences persist: sensitivity, calibration scale, wave mode, voice settings. No biometric data, no gesture history.</p>
+                    </article>
 
-                        <div class="flex" style="gap: var(--unslop-space-16);">
-                            <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-[rgba(94,106,210,0.15)] border border-[rgba(94,106,210,0.3)] rounded-lg" aria-hidden="true">
-                                <span class="material-symbols-outlined text-xl" style="color: var(--unslop-color-accent);">source</span>
-                            </div>
-                            <div>
-                                <h3 style="font-size: var(--unslop-text-lg); font-weight: 600; margin-bottom: var(--unslop-space-4);">Open source</h3>
-                                <p style="color: var(--unslop-color-text-muted); line-height: 1.6;">MIT licensed. Audit the code, fork it, self-host the CDN dependencies. Full transparency.</p>
-                            </div>
+                    <article class="card privacy-card">
+                        <div class="privacy-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-xl">source</span>
                         </div>
-                    </div>
+                        <h3 class="privacy-title">Open source</h3>
+                        <p class="privacy-desc">MIT licensed. Audit the code, fork it, self-host the CDN dependencies. Full transparency.</p>
+                    </article>
                 </div>
             </div>
         </section>
@@ -1585,7 +1714,6 @@
                     <svg class="w-8 h-8 text-[var(--unslop-color-accent)]" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 20 C8 12, 16 12, 20 20 C24 28, 28 20, 28 20" fill="none"/>
                         <circle cx="20" cy="20" r="2.5" fill="currentColor" opacity="0.8"/>
-                        <circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
                     </svg>
                     <span class="site-logo-text" style="font-size: var(--unslop-text-lg);">WAVE</span>
                 </a>
@@ -1604,194 +1732,75 @@
         </div>
     </footer>
 
-    <!-- Hero canvas animation -->
+    <!-- Hero preview animation: subtle cursor movement -->
     <script>
         (function() {
             // Respect reduced motion
             const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (prefersReducedMotion) return;
 
-            const canvas = document.getElementById('heroCanvas');
-            if (!canvas) return;
+            const cursor = document.getElementById('previewCursor');
+            const statusDot = document.getElementById('previewStatusDot');
+            const statusText = document.getElementById('previewStatusText');
+            if (!cursor) return;
 
-            const ctx = canvas.getContext('2d');
-            let width = 0, height = 0;
-            let animationId = null;
-            let time = 0;
+            const bounds = {
+                left: 220,
+                right: 420,
+                top: 80,
+                bottom: 380
+            };
 
-            // Wave particles
-            const particles = [];
-            const particleCount = 60;
+            let targetX = 338;
+            let targetY = 110;
+            let currentX = 338;
+            let currentY = 110;
+            let phase = 0;
 
-            function resize() {
-                const rect = canvas.parentElement.getBoundingClientRect();
-                width = rect.width;
-                height = rect.height;
-                canvas.width = width * devicePixelRatio;
-                canvas.height = height * devicePixelRatio;
-                canvas.style.width = width + 'px';
-                canvas.style.height = height + 'px';
-                ctx.scale(devicePixelRatio, devicePixelRatio);
-            }
+            // Simulate status changes
+            const statuses = [
+                { dot: 'danger', text: 'Camera off', delay: 0 },
+                { dot: 'pending', text: 'Starting camera...', delay: 2000 },
+                { dot: 'active', text: 'Tracking active', delay: 4000 }
+            ];
 
-            function initParticles() {
-                particles.length = 0;
-                for (let i = 0; i < particleCount; i++) {
-                    particles.push({
-                        x: Math.random() * width,
-                        y: Math.random() * height,
-                        vx: (Math.random() - 0.5) * 0.3,
-                        vy: (Math.random() - 0.5) * 0.3,
-                        radius: Math.random() * 1.5 + 0.5,
-                        phase: Math.random() * Math.PI * 2,
-                        speed: Math.random() * 0.008 + 0.004
-                    });
+            let statusIndex = 0;
+
+            function updateStatus() {
+                if (statusIndex < statuses.length) {
+                    const s = statuses[statusIndex];
+                    if (statusDot) statusDot.className = 'status-dot ' + s.dot;
+                    if (statusText) statusText.textContent = s.text;
+                    statusIndex++;
+                    setTimeout(updateStatus, s.delay === 0 ? 2000 : 2500);
                 }
-            }
-
-            function drawWave(x, y, amplitude, frequency, phase, color, opacity) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                for (let i = 0; i <= width; i += 4) {
-                    const waveY = y + Math.sin((i * frequency) + phase) * amplitude;
-                    ctx.lineTo(i, waveY);
-                }
-                ctx.strokeStyle = color;
-                ctx.globalAlpha = opacity;
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-                ctx.globalAlpha = 1;
             }
 
             function animate() {
-                time += 16;
+                phase += 0.008;
 
-                // Clear
-                ctx.clearRect(0, 0, width, height);
+                // Gentle cursor drift simulating hand movement
+                targetX = 338 + Math.sin(phase) * 60 + Math.sin(phase * 0.7) * 30;
+                targetY = 110 + Math.cos(phase * 0.9) * 40 + Math.cos(phase * 1.3) * 20;
 
-                // Draw grid lines
-                ctx.strokeStyle = 'rgba(255,255,255,0.02)';
-                ctx.lineWidth = 1;
-                const gridSize = 40;
-                for (let x = 0; x <= width; x += gridSize) {
-                    ctx.beginPath();
-                    ctx.moveTo(x, 0);
-                    ctx.lineTo(x, height);
-                    ctx.stroke();
-                }
-                for (let y = 0; y <= height; y += gridSize) {
-                    ctx.beginPath();
-                    ctx.moveTo(0, y);
-                    ctx.lineTo(width, y);
-                    ctx.stroke();
-                }
+                // Clamp to bounds
+                targetX = Math.max(bounds.left, Math.min(bounds.right, targetX));
+                targetY = Math.max(bounds.top, Math.min(bounds.bottom, targetY));
 
-                // Draw animated waves
-                const centerY = height * 0.5;
-                drawWave(0, centerY - 30, 25, 0.015, time * 0.001, '#5e6ad2', 0.4);
-                drawWave(0, centerY, 20, 0.012, time * 0.0013 + 1, '#70a5eb', 0.3);
-                drawWave(0, centerY + 30, 15, 0.018, time * 0.0008 + 2, '#4cb782', 0.25);
+                // Smooth follow (EMA)
+                currentX += (targetX - currentX) * 0.08;
+                currentY += (targetY - currentY) * 0.08;
 
-                // Draw particles
-                particles.forEach(p => {
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.phase += p.speed;
+                cursor.style.left = currentX + 'px';
+                cursor.style.top = currentY + 'px';
+                cursor.style.transform = 'translate(-50%, -50%)';
 
-                    // Wrap around
-                    if (p.x < 0) p.x = width;
-                    if (p.x > width) p.x = 0;
-                    if (p.y < 0) p.y = height;
-                    if (p.y > height) p.y = 0;
-
-                    // Subtle wave motion
-                    const waveOffset = Math.sin(p.phase) * 8;
-                    const drawY = p.y + waveOffset;
-
-                    ctx.beginPath();
-                    ctx.arc(p.x, drawY, p.radius, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(94, 106, 210, 0.6)';
-                    ctx.fill();
-                });
-
-                // Draw cursor indicator (simulated)
-                const cursorX = width * 0.5 + Math.sin(time * 0.0008) * width * 0.25;
-                const cursorY = height * 0.5 + Math.cos(time * 0.001) * height * 0.15;
-
-                // Outer ring
-                ctx.beginPath();
-                ctx.arc(cursorX, cursorY, 18 + Math.sin(time * 0.003) * 4, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(94, 106, 210, 0.3)';
-                ctx.lineWidth = 1;
-                ctx.stroke();
-
-                // Inner dot
-                ctx.beginPath();
-                ctx.arc(cursorX, cursorY, 4, 0, Math.PI * 2);
-                ctx.fillStyle = '#5e6ad2';
-                ctx.fill();
-
-                // Crosshair
-                ctx.strokeStyle = 'rgba(94, 106, 210, 0.4)';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(cursorX - 12, cursorY);
-                ctx.lineTo(cursorX - 6, cursorY);
-                ctx.moveTo(cursorX + 6, cursorY);
-                ctx.lineTo(cursorX + 12, cursorY);
-                ctx.moveTo(cursorX, cursorY - 12);
-                ctx.lineTo(cursorX, cursorY - 6);
-                ctx.moveTo(cursorX, cursorY + 6);
-                ctx.lineTo(cursorX, cursorY + 12);
-                ctx.stroke();
-
-                animationId = requestAnimationFrame(animate);
+                requestAnimationFrame(animate);
             }
 
-            function start() {
-                resize();
-                initParticles();
-                animate();
-            }
-
-            function stop() {
-                if (animationId) {
-                    cancelAnimationFrame(animationId);
-                    animationId = null;
-                }
-            }
-
-            // Handle resize
-            let resizeTimeout;
-            window.addEventListener('resize', () => {
-                clearTimeout(resizeTimeout);
-                resizeTimeout = setTimeout(() => {
-                    const wasRunning = !!animationId;
-                    stop();
-                    resize();
-                    initParticles();
-                    if (wasRunning) animate();
-                }, 150);
-            });
-
-            // Start when visible
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        start();
-                    } else {
-                        stop();
-                    }
-                });
-            }, { threshold: 0.1 });
-
-            observer.observe(canvas);
-
-            // Cleanup on page hide
-            document.addEventListener('visibilitychange', () => {
-                if (document.hidden) stop();
-                else if (observer.takeRecords().some(r => r.target === canvas && r.intersectionRatio > 0)) start();
-            });
+            // Start status simulation and animation
+            updateStatus();
+            animate();
         })();
     </script>
 </body>
