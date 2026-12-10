@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WAVE - Local-first browser gesture control. Control the web with hand gestures using MediaPipe HandLandmarker. Web app and native macOS app available.">
+    <title>WAVE — Gesture Control for the Web</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'wave-bg': '#08090a',
+                        'wave-surface': '#0f1011',
+                        'wave-surface-elevated': '#161719',
+                        'wave-text': '#f7f8f8',
+                        'wave-text-muted': '#9297a1',
+                        'wave-border': 'rgba(255,255,255,0.09)',
+                        'wave-accent': '#5e6ad2',
+                        'wave-accent-text': '#ffffff',
+                        'wave-interactive': '#1c1e22',
+                        'wave-success': '#4cb782',
+                        'wave-warning': '#d7a642',
+                        'wave-danger': '#eb5757',
+                        'wave-info': '#70a5eb',
+                        'wave-focus': '#5e6ad2',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+                        'mono': ['Berkeley Mono', 'SFMono-Regular', 'Consolas', 'monospace'],
+                        'display': ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+                    },
+                    spacing: {
+                        '0': '0px',
+                        '1': '4px',
+                        '2': '8px',
+                        '3': '12px',
+                        '4': '16px',
+                        '5': '20px',
+                        '6': '24px',
+                        '8': '32px',
+                        '10': '40px',
+                        '12': '48px',
+                        '16': '64px',
+                    },
+                    borderRadius: {
+                        'sm': '4px',
+                        'md': '6px',
+                        'lg': '8px',
+                        'xl': '12px',
+                        'full': '9999px',
+                    },
+                    boxShadow: {
+                        'wave-sm': '0 1px 2px rgba(0,0,0,0.24)',
+                        'wave-md': '0 0 0 1px rgba(255,255,255,0.04), 0 8px 24px rgba(0,0,0,0.28)',
+                        'wave-lg': '0 0 0 1px rgba(255,255,255,0.06), 0 16px 48px rgba(0,0,0,0.36)',
+                    },
+                    transitionDuration: {
+                        'wave': '140ms',
+                    },
+                    transitionTimingFunction: {
+                        'wave': 'cubic-bezier(0.25,0.46,0.45,0.94)',
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined:FILL@0;wght@400;GRAD@0;opsz@24" rel="stylesheet">
+
+    <style>
+        /* Custom properties for Linear Precision tokens */
+        :root {
+            color-scheme: dark;
+            --unslop-color-background: #08090a;
+            --unslop-color-surface: #0f1011;
+            --unslop-color-surface-elevated: #161719;
+            --unslop-color-text: #f7f8f8;
+            --unslop-color-text-muted: #9297a1;
+            --unslop-color-border: rgba(255,255,255,0.09);
+            --unslop-color-accent: #5e6ad2;
+            --unslop-color-accent-text: #ffffff;
+            --unslop-color-interactive: #1c1e22;
+            --unslop-color-success: #4cb782;
+            --unslop-color-warning: #d7a642;
+            --unslop-color-danger: #eb5757;
+            --unslop-color-info: #70a5eb;
+            --unslop-color-focus: #5e6ad2;
+            --unslop-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+            --unslop-font-display: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+            --unslop-font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+            --unslop-font-mono: Berkeley Mono, SFMono-Regular, Consolas, monospace;
+            --unslop-text-xs: 0.75rem;
+            --unslop-text-sm: 0.875rem;
+            --unslop-text-base: 0.875rem;
+            --unslop-text-lg: 1.125rem;
+            --unslop-text-xl: 1.25rem;
+            --unslop-text-2xl: 1.5rem;
+            --unslop-text-3xl: clamp(1.75rem, 2.4vw, 2.25rem);
+            --unslop-text-4xl: clamp(2.25rem, 5vw, 2.75rem);
+            --unslop-tracking-display: -0.045em;
+            --unslop-tracking-body: -0.011em;
+            --unslop-radius-sm: 4px;
+            --unslop-radius-md: 6px;
+            --unslop-radius-lg: 8px;
+            --unslop-radius-xl: 12px;
+            --unslop-radius-full: 9999px;
+            --unslop-shadow-sm: 0 1px 2px rgba(0,0,0,0.24);
+            --unslop-shadow-md: 0 0 0 1px rgba(255,255,255,0.04), 0 8px 24px rgba(0,0,0,0.28);
+            --unslop-shadow-lg: 0 0 0 1px rgba(255,255,255,0.06), 0 16px 48px rgba(0,0,0,0.36);
+            --unslop-space-0: 0px;
+            --unslop-space-4: 4px;
+            --unslop-space-8: 8px;
+            --unslop-space-12: 12px;
+            --unslop-space-16: 16px;
+            --unslop-space-20: 20px;
+            --unslop-space-24: 24px;
+            --unslop-space-32: 32px;
+            --unslop-space-40: 40px;
+            --unslop-space-48: 48px;
+            --unslop-space-64: 64px;
+            --unslop-duration: 140ms;
+            --unslop-easing: cubic-bezier(0.25,0.46,0.45,0.94);
+            --unslop-content-max: 1200px;
+            --unslop-border-width: 1px;
+            --unslop-grid-gap: 16px;
+            --unslop-content-inset: 24px;
+        }
+
+        /* Base styles */
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: var(--unslop-font-body);
+            font-size: var(--unslop-text-base);
+            line-height: 1.55;
+            letter-spacing: var(--unslop-tracking-body);
+            color: var(--unslop-color-text);
+            background-color: var(--unslop-color-background);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Display headings */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--unslop-font-display);
+            letter-spacing: var(--unslop-tracking-display);
+            line-height: 1.15;
+            font-weight: 600;
+            color: var(--unslop-color-text);
+        }
+
+        h1 { font-size: var(--unslop-text-4xl); }
+        h2 { font-size: var(--unslop-text-3xl); }
+        h3 { font-size: var(--unslop-text-2xl); }
+        h4 { font-size: var(--unslop-text-xl); }
+        h5 { font-size: var(--unslop-text-lg); }
+        h6 { font-size: var(--unslop-text-base); }
+
+        /* Tabular numbers for metrics */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+            font-family: var(--unslop-font-mono);
+        }
+
+        /* Max prose width */
+        .max-w-prose {
+            max-width: 65ch;
+        }
+
+        /* Focus visible */
+        :focus-visible {
+            outline: 2px solid var(--unslop-color-focus);
+            outline-offset: 2px;
+        }
+
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: var(--unslop-color-surface);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--unslop-color-border);
+            border-radius: var(--unslop-radius-full);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: var(--unslop-color-text-muted);
+        }
+
+        /* Entrance animation */
+        @keyframes entrance {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .entrance {
+            animation: entrance 400ms var(--unslop-easing) forwards;
+            opacity: 0;
+        }
+
+        .entrance-delay-1 { animation-delay: 80ms; }
+        .entrance-delay-2 { animation-delay: 160ms; }
+        .entrance-delay-3 { animation-delay: 240ms; }
+        .entrance-delay-4 { animation-delay: 320ms; }
+        .entrance-delay-5 { animation-delay: 400ms; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .entrance {
+                animation: none;
+                opacity: 1;
+            }
+        }
+
+        /* Wave logo SVG animation */
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 0.3; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        .wave-logo-ring {
+            animation: pulse-ring 2.5s ease-out infinite;
+            transform-origin: center;
+        }
+
+        /* Button styles */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            font-family: var(--unslop-font-sans);
+            font-size: var(--unslop-text-sm);
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--unslop-color-accent-text);
+            background-color: var(--unslop-color-accent);
+            border: 1px solid transparent;
+            border-radius: var(--unslop-radius-md);
+            cursor: pointer;
+            transition: background-color var(--unslop-duration) var(--unslop-easing),
+                        border-color var(--unslop-duration) var(--unslop-easing),
+                        transform 80ms var(--unslop-easing);
+        }
+
+        .btn-primary:hover {
+            background-color: #4a54b8;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:focus-visible {
+            outline: 2px solid var(--unslop-color-focus);
+            outline-offset: 2px;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            font-family: var(--unslop-font-sans);
+            font-size: var(--unslop-text-sm);
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--unslop-color-text);
+            background-color: var(--unslop-color-interactive);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-md);
+            cursor: pointer;
+            transition: background-color var(--unslop-duration) var(--unslop-easing),
+                        border-color var(--unslop-duration) var(--unslop-easing),
+                        transform 80ms var(--unslop-easing);
+        }
+
+        .btn-secondary:hover {
+            background-color: #26282d;
+            border-color: rgba(255,255,255,0.18);
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary:focus-visible {
+            outline: 2px solid var(--unslop-color-focus);
+            outline-offset: 2px;
+        }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            font-family: var(--unslop-font-sans);
+            font-size: var(--unslop-text-sm);
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--unslop-color-text-muted);
+            background-color: transparent;
+            border: 1px solid transparent;
+            border-radius: var(--unslop-radius-md);
+            cursor: pointer;
+            transition: color var(--unslop-duration) var(--unslop-easing),
+                        background-color var(--unslop-duration) var(--unslop-easing);
+        }
+
+        .btn-ghost:hover {
+            color: var(--unslop-color-text);
+            background-color: var(--unslop-color-interactive);
+        }
+
+        .btn-ghost:focus-visible {
+            outline: 2px solid var(--unslop-color-focus);
+            outline-offset: 2px;
+        }
+
+        /* Card styles */
+        .card {
+            background-color: var(--unslop-color-surface);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-lg);
+        }
+
+        .card-elevated {
+            background-color: var(--unslop-color-surface-elevated);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-lg);
+            box-shadow: var(--unslop-shadow-md);
+        }
+
+        /* Section spacing */
+        .section {
+            padding: var(--unslop-space-64) var(--unslop-content-inset);
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: var(--unslop-space-48) var(--unslop-content-inset);
+            }
+        }
+
+        /* Grid container */
+        .container {
+            max-width: var(--unslop-content-max);
+            margin: 0 auto;
+        }
+
+        /* Hairline border */
+        .hairline {
+            border: 1px solid var(--unslop-color-border);
+        }
+
+        /* Muted text */
+        .text-muted {
+            color: var(--unslop-color-text-muted);
+        }
+
+        /* Accent text */
+        .text-accent {
+            color: var(--unslop-color-accent);
+        }
+
+        /* Link style */
+        .link {
+            color: var(--unslop-color-accent);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color var(--unslop-duration) var(--unslop-easing),
+                        color var(--unslop-duration) var(--unslop-easing);
+        }
+
+        .link:hover {
+            color: var(--unslop-color-text);
+            border-bottom-color: var(--unslop-color-accent);
+        }
+
+        .link:focus-visible {
+            outline: 2px solid var(--unslop-color-focus);
+            outline-offset: 2px;
+            border-radius: 2px;
+            border-bottom-color: transparent;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            font-size: var(--unslop-text-xs);
+            font-weight: 500;
+            line-height: 1.4;
+            border-radius: var(--unslop-radius-full);
+            background-color: var(--unslop-color-interactive);
+            border: 1px solid var(--unslop-color-border);
+            color: var(--unslop-color-text-muted);
+        }
+
+        .badge-accent {
+            background-color: rgba(94, 106, 210, 0.15);
+            border-color: rgba(94, 106, 210, 0.3);
+            color: var(--unslop-color-accent);
+        }
+
+        /* Feature grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--unslop-space-24);
+        }
+
+        @media (min-width: 640px) {
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .feature-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Download cards */
+        .download-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--unslop-space-24);
+        }
+
+        @media (min-width: 768px) {
+            .download-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Stats row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--unslop-space-16);
+        }
+
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Gesture list */
+        .gesture-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--unslop-space-12);
+        }
+
+        .gesture-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--unslop-space-16);
+            padding: var(--unslop-space-16);
+            background-color: var(--unslop-color-surface);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-lg);
+            transition: border-color var(--unslop-duration) var(--unslop-easing),
+                        background-color var(--unslop-duration) var(--unslop-easing);
+        }
+
+        .gesture-item:hover {
+            border-color: rgba(255,255,255,0.18);
+            background-color: var(--unslop-color-interactive);
+        }
+
+        .gesture-icon {
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--unslop-color-interactive);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-md);
+            color: var(--unslop-color-accent);
+        }
+
+        .gesture-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .gesture-name {
+            font-size: var(--unslop-text-sm);
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--unslop-color-text);
+            margin-bottom: 2px;
+        }
+
+        .gesture-desc {
+            font-size: var(--unslop-text-sm);
+            line-height: 1.5;
+            color: var(--unslop-color-text-muted);
+        }
+
+        .gesture-key {
+            font-family: var(--unslop-font-mono);
+            font-size: var(--unslop-text-xs);
+            padding: 2px 6px;
+            background-color: var(--unslop-color-interactive);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-sm);
+            color: var(--unslop-color-text-muted);
+        }
+
+        /* Header/nav */
+        .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            padding: var(--unslop-space-16) var(--unslop-content-inset);
+            background-color: rgba(15, 16, 17, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--unslop-color-border);
+        }
+
+        .site-header .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--unslop-space-24);
+        }
+
+        .site-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--unslop-space-12);
+            text-decoration: none;
+        }
+
+        .site-logo svg {
+            flex-shrink: 0;
+        }
+
+        .site-logo-text {
+            font-size: var(--unslop-text-xl);
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: var(--unslop-tracking-display);
+            color: var(--unslop-color-text);
+        }
+
+        .site-logo-sub {
+            font-size: var(--unslop-text-xs);
+            line-height: 1.4;
+            color: var(--unslop-color-text-muted);
+        }
+
+        .site-nav {
+            display: none;
+            align-items: center;
+            gap: var(--unslop-space-8);
+        }
+
+        @media (min-width: 768px) {
+            .site-nav {
+                display: flex;
+            }
+        }
+
+        .site-nav-link {
+            font-size: var(--unslop-text-sm);
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--unslop-color-text-muted);
+            text-decoration: none;
+            transition: color var(--unslop-duration) var(--unslop-easing);
+        }
+
+        .site-nav-link:hover {
+            color: var(--unslop-color-text);
+        }
+
+        .site-nav-link:focus-visible {
+            outline: 2px solid var(--unslop-color-focus);
+            outline-offset: 4px;
+            border-radius: var(--unslop-radius-sm);
+        }
+
+        /* Hero section */
+        .hero {
+            padding-top: calc(var(--unslop-space-64) + 72px);
+            padding-bottom: var(--unslop-space-64);
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding-top: calc(var(--unslop-space-48) + 64px);
+                padding-bottom: var(--unslop-space-48);
+            }
+        }
+
+        .hero .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--unslop-space-48);
+            align-items: center;
+        }
+
+        @media (min-width: 1024px) {
+            .hero .container {
+                grid-template-columns: 1.2fr 0.8fr;
+            }
+        }
+
+        .hero-content {
+            max-width: 52ch;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--unslop-space-8);
+            margin-bottom: var(--unslop-space-24);
+        }
+
+        .hero-title {
+            margin-bottom: var(--unslop-space-16);
+            font-weight: 700;
+        }
+
+        .hero-description {
+            font-size: var(--unslop-text-lg);
+            line-height: 1.6;
+            color: var(--unslop-color-text-muted);
+            margin-bottom: var(--unslop-space-32);
+            max-width: 65ch;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--unslop-space-16);
+            margin-bottom: var(--unslop-space-32);
+        }
+
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--unslop-space-32);
+            padding-top: var(--unslop-space-24);
+            border-top: 1px solid var(--unslop-color-border);
+        }
+
+        .hero-stat {
+            display: flex;
+            flex-direction: column;
+            gap: var(--unslop-space-4);
+        }
+
+        .hero-stat-value {
+            font-family: var(--unslop-font-display);
+            font-size: var(--unslop-text-3xl);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: var(--unslop-tracking-display);
+            color: var(--unslop-color-text);
+        }
+
+        .hero-stat-label {
+            font-size: var(--unslop-text-sm);
+            line-height: 1.4;
+            color: var(--unslop-color-text-muted);
+        }
+
+        /* Hero visual - interactive canvas area */
+        .hero-visual {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            background-color: var(--unslop-color-surface);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-xl);
+            overflow: hidden;
+        }
+
+        .hero-visual::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        .hero-visual-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Section headers */
+        .section-header {
+            text-align: left;
+            margin-bottom: var(--unslop-space-48);
+        }
+
+        .section-header-center {
+            text-align: center;
+            margin-bottom: var(--unslop-space-48);
+        }
+
+        .section-label {
+            font-size: var(--unslop-text-xs);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--unslop-color-accent);
+            margin-bottom: var(--unslop-space-12);
+        }
+
+        .section-title {
+            font-weight: 700;
+        }
+
+        .section-description {
+            font-size: var(--unslop-text-lg);
+            line-height: 1.6;
+            color: var(--unslop-color-text-muted);
+            margin-top: var(--unslop-space-16);
+            max-width: 65ch;
+        }
+
+        /* Features section */
+        .features {
+            background-color: var(--unslop-color-surface);
+            border-top: 1px solid var(--unslop-color-border);
+            border-bottom: 1px solid var(--unslop-color-border);
+        }
+
+        .feature-card {
+            padding: var(--unslop-space-24);
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--unslop-color-interactive);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-md);
+            color: var(--unslop-color-accent);
+            margin-bottom: var(--unslop-space-16);
+        }
+
+        .feature-title {
+            font-size: var(--unslop-text-lg);
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: var(--unslop-space-8);
+        }
+
+        .feature-description {
+            font-size: var(--unslop-text-sm);
+            line-height: 1.6;
+            color: var(--unslop-color-text-muted);
+        }
+
+        /* Download section */
+        .downloads {
+            background-color: var(--unslop-color-background);
+        }
+
+        .download-card {
+            position: relative;
+            padding: var(--unslop-space-32);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .download-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--unslop-color-accent), var(--unslop-color-info));
+            border-radius: var(--unslop-radius-lg) var(--unslop-radius-lg) 0 0;
+        }
+
+        .download-platform {
+            display: flex;
+            align-items: center;
+            gap: var(--unslop-space-12);
+            margin-bottom: var(--unslop-space-24);
+        }
+
+        .download-platform-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--unslop-color-interactive);
+            border: 1px solid var(--unslop-color-border);
+            border-radius: var(--unslop-radius-md);
+            color: var(--unslop-color-accent);
+            flex-shrink: 0;
+        }
+
+        .download-platform-info {
+            flex: 1;
+        }
+
+        .download-platform-name {
+            font-size: var(--unslop-text-lg);
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--unslop-color-text);
+        }
+
+        .download-platform-tagline {
+            font-size: var(--unslop-text-sm);
+            line-height: 1.5;
+            color: var(--unslop-color-text-muted);
+        }
+
+        .download-features {
+            display: flex;
+            flex-direction: column;
+            gap: var(--unslop-space-12);
+            margin-bottom: var(--unslop-space-24);
+            flex: 1;
+        }
+
+        .download-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--unslop-space-12);
+            font-size: var(--unslop-text-sm);
+            line-height: 1.5;
+            color: var(--unslop-color-text);
+        }
+
+        .download-feature svg {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            color: var(--unslop-color-success);
+            margin-top: 2px;
+        }
+
+        .download-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--unslop-space-12);
+            padding-top: var(--unslop-space-24);
+            border-top: 1px solid var(--unslop-color-border);
+        }
+
+        /* Gestures section */
+        .gestures {
+            background-color: var(--unslop-color-surface);
+            border-top: 1px solid var(--unslop-color-border);
+            border-bottom: 1px solid var(--unslop-color-border);
+        }
+
+        /* Tech section */
+        .tech {
+            background-color: var(--unslop-color-background);
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--unslop-space-24);
+        }
+
+        @media (min-width: 640px) {
+            .tech-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .tech-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .tech-card {
+            padding: var(--unslop-space-24);
+        }
+
+        .tech-title {
+            font-size: var(--unslop-text-lg);
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: var(--unslop-space-16);
+        }
+
+        .tech-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--unslop-space-8);
+        }
+
+        .tech-item {
+            display: flex;
+            align-items: center;
+            gap: var(--unslop-space-12);
+            font-size: var(--unslop-text-sm);
+            line-height: 1.5;
+            color: var(--unslop-color-text);
+        }
+
+        .tech-item svg {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            color: var(--unslop-color-text-muted);
+        }
+
+        /* Footer */
+        .site-footer {
+            padding: var(--unslop-space-48) var(--unslop-content-inset);
+            background-color: var(--unslop-color-surface);
+            border-top: 1px solid var(--unslop-color-border);
+        }
+
+        .site-footer .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--unslop-space-24);
+            text-align: center;
+        }
+
+        @media (min-width: 768px) {
+            .site-footer .container {
+                flex-direction: row;
+                justify-content: space-between;
+                text-align: left;
+            }
+        }
+
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--unslop-space-12);
+        }
+
+        @media (min-width: 768px) {
+            .footer-brand {
+                align-items: flex-start;
+            }
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--unslop-space-12);
+        }
+
+        .footer-tagline {
+            font-size: var(--unslop-text-sm);
+            line-height: 1.5;
+            color: var(--unslop-color-text-muted);
+            max-width: 30ch;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: var(--unslop-space-24);
+        }
+
+        @media (min-width: 768px) {
+            .footer-links {
+                justify-content: flex-end;
+            }
+        }
+
+        .footer-link {
+            font-size: var(--unslop-text-sm);
+            line-height: 1.5;
+            color: var(--unslop-color-text-muted);
+            text-decoration: none;
+            transition: color var(--unslop-duration) var(--unslop-easing);
+        }
+
+        .footer-link:hover {
+            color: var(--unslop-color-text);
+        }
+
+        .footer-copyright {
+            font-size: var(--unslop-text-xs);
+            line-height: 1.5;
+            color: var(--unslop-color-text-muted);
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .hero-visual-canvas {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="site-header" role="banner">
+        <div class="container">
+            <a href="#top" class="site-logo" aria-label="WAVE - Home">
+                <svg class="w-10 h-10 text-[var(--unslop-color-accent)]" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path class="wave-logo-ring" d="M4 20 C8 12, 16 12, 20 20 C24 28, 28 20, 28 20" fill="none"/>
+                    <circle cx="20" cy="20" r="2.5" fill="currentColor" opacity="0.8"/>
+                    <circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+                </svg>
+                <div>
+                    <span class="site-logo-text">WAVE</span>
+                    <span class="site-logo-sub">Local-first gesture control</span>
+                </div>
+            </a>
+
+            <nav class="site-nav" aria-label="Main navigation">
+                <a href="#features" class="site-nav-link">Features</a>
+                <a href="#gestures" class="site-nav-link">Gestures</a>
+                <a href="#downloads" class="site-nav-link">Download</a>
+                <a href="#tech" class="site-nav-link">Tech</a>
+                <a href="WAVE-web/" class="btn-primary" style="padding: 10px 16px; font-size: var(--unslop-text-sm);">Launch Web App</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- Hero Section -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-badge entrance">
+                        <span class="badge badge-accent">Version 1.0.0</span>
+                        <span class="badge">Local-first</span>
+                        <span class="badge">No build required</span>
+                    </div>
+
+                    <h1 id="hero-title" class="hero-title entrance entrance-delay-1">
+                        Wave your hand.<br>Control the web.
+                    </h1>
+
+                    <p class="hero-description entrance entrance-delay-2">
+                        WAVE brings Iron Man-style gesture control to your browser. Point, pinch, wave — navigate any website using only your hands. Built with MediaPipe HandLandmarker, running entirely locally with zero data leaving your device.
+                    </p>
+
+                    <div class="hero-actions entrance entrance-delay-3">
+                        <a href="WAVE-web/" class="btn-primary">
+                            <span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span>
+                            Launch Web App
+                        </a>
+                        <a href="#downloads" class="btn-secondary">
+                            <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                            Download for macOS
+                        </a>
+                    </div>
+
+                    <div class="hero-stats entrance entrance-delay-4">
+                        <div class="hero-stat">
+                            <span class="hero-stat-value tabular-nums">7</span>
+                            <span class="hero-stat-label">Gestures</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="hero-stat-value tabular-nums">< 100ms</span>
+                            <span class="hero-stat-label">Latency</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="hero-stat-value tabular-nums">30+</span>
+                            <span class="hero-stat-label">FPS</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="hero-stat-value tabular-nums">0</span>
+                            <span class="hero-stat-label">Network calls</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-visual entrance entrance-delay-5" aria-hidden="true">
+                    <canvas class="hero-visual-canvas" id="heroCanvas"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="features section" aria-labelledby="features-title">
+            <div class="container">
+                <header class="section-header">
+                    <span class="section-label">Features</span>
+                    <h2 id="features-title" class="section-title">Built for precision control</h2>
+                    <p class="section-description">Every feature serves the interaction — no decorative chrome, no unnecessary abstraction.</p>
+                </header>
+
+                <div class="feature-grid">
+                    <article class="card feature-card">
+                        <div class="feature-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-3xl">touch_app</span>
+                        </div>
+                        <h3 class="feature-title">7 Distinct Gestures</h3>
+                        <p class="feature-description">Open Palm, Pinch, Pinch+Drag, Peace Sign, Fist, Thumbs Up, and Wave Mode Toggle — each mapped to a deliberate browser action.</p>
+                    </article>
+
+                    <article class="card feature-card">
+                        <div class="feature-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-3xl">mouse</span>
+                        </div>
+                        <h3 class="feature-title">Virtual Cursor</h3>
+                        <p class="feature-description">Smooth index-finger tracking with exponential moving average smoothing. Sub-pixel precision with configurable sensitivity.</p>
+                    </article>
+
+                    <article class="card feature-card">
+                        <div class="feature-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-3xl">record_voice_over</span>
+                        </div>
+                        <h3 class="feature-title">Voice Feedback</h3>
+                        <p class="feature-description">Web Speech API announces each recognized gesture. Works offline after first load — no cloud dependency.</p>
+                    </article>
+
+                    <article class="card feature-card">
+                        <div class="feature-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-3xl">straighten</span>
+                        </div>
+                        <h3 class="feature-title">Personal Calibration</h3>
+                        <p class="feature-description">Hold Open Palm for 2 seconds to set your hand scale. Adapts to distance, lighting, and hand size automatically.</p>
+                    </article>
+
+                    <article class="card feature-card">
+                        <div class="feature-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-3xl">save</span>
+                        </div>
+                        <h3 class="feature-title">Persistent Settings</h3>
+                        <p class="feature-description">Sensitivity, calibration data, and wave mode preference saved to localStorage. Restores instantly on return visits.</p>
+                    </article>
+
+                    <article class="card feature-card">
+                        <div class="feature-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-3xl">speed</span>
+                        </div>
+                        <h3 class="feature-title">Live Performance Stats</h3>
+                        <p class="feature-description">Real-time FPS counter, hand detection confidence, and gesture confidence bar. Tabular numerals for stable reading.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gestures Section -->
+        <section id="gestures" class="gestures section" aria-labelledby="gestures-title">
+            <div class="container">
+                <header class="section-header">
+                    <span class="section-label">Gesture Reference</span>
+                    <h2 id="gestures-title" class="section-title">Every gesture has a purpose</h2>
+                    <p class="section-description">No ambiguous mappings. Each hand pose triggers exactly one browser action.</p>
+                </header>
+
+                <div class="gesture-list">
+                    <article class="gesture-item">
+                        <div class="gesture-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-2xl">open_with</span>
+                        </div>
+                        <div class="gesture-content">
+                            <h3 class="gesture-name">Open Palm <span class="gesture-key">✋</span></h3>
+                            <p class="gesture-desc">Move cursor / Wake tracking. Index fingertip controls virtual cursor position.</p>
+                        </div>
+                    </article>
+
+                    <article class="gesture-item">
+                        <div class="gesture-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-2xl">pinch</span>
+                        </div>
+                        <div class="gesture-content">
+                            <h3 class="gesture-name">Pinch <span class="gesture-key">🤏</span></h3>
+                            <p class="gesture-desc">Click. Thumb + index tips touch (< 5cm normalized). Simulates mouse click at cursor position.</p>
+                        </div>
+                    </article>
+
+                    <article class="gesture-item">
+                        <div class="gesture-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-2xl">drag_indicator</span>
+                        </div>
+                        <div class="gesture-content">
+                            <h3 class="gesture-name">Pinch + Drag <span class="gesture-key">🤏➡️</span></h3>
+                            <p class="gesture-desc">Drag / Scroll. Hold pinch, move vertically. Scrolls page smoothly with momentum.</p>
+                        </div>
+                    </article>
+
+                    <article class="gesture-item">
+                        <div class="gesture-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-2xl">keyboard_double_arrow_up</span>
+                        </div>
+                        <div class="gesture-content">
+                            <h3 class="gesture-name">Peace Sign <span class="gesture-key">✌️</span></h3>
+                            <p class="gesture-desc">Scroll up. Index + middle fingers extended. Smooth upward page scroll.</p>
+                        </div>
+                    </article>
+
+                    <article class="gesture-item">
+                        <div class="gesture-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-2xl">pan_tool</span>
+                        </div>
+                        <div class="gesture-content">
+                            <h3 class="gesture-name">Fist <span class="gesture-key">✊</span></h3>
+                            <p class="gesture-desc">Pause / Stop. All fingers curled. Hides cursor, pauses hand tracking entirely.</p>
+                        </div>
+                    </article>
+
+                    <article class="gesture-item">
+                        <div class="gesture-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-2xl">thumb_up</span>
+                        </div>
+                        <div class="gesture-content">
+                            <h3 class="gesture-name">Thumbs Up <span class="gesture-key">👍</span></h3>
+                            <p class="gesture-desc">Send / Enter. Thumb extended upward. Simulates Enter key press for forms, search, confirm.</p>
+                        </div>
+                    </article>
+
+                    <article class="gesture-item">
+                        <div class="gesture-icon" aria-hidden="true">
+                            <span class="material-symbols-outlined text-2xl">waves</span>
+                        </div>
+                        <div class="gesture-content">
+                            <h3 class="gesture-name">Wave Mode <span class="gesture-key">W</span></h3>
+                            <p class="gesture-desc">Toggle continuous tracking. Hold Open Palm 1.5s. Enables/disables persistent cursor without re-detection.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Downloads Section -->
+        <section id="downloads" class="downloads section" aria-labelledby="downloads-title">
+            <div class="container">
+                <header class="section-header-center">
+                    <span class="section-label">Download</span>
+                    <h2 id="downloads-title" class="section-title">Choose your platform</h2>
+                    <p class="section-description">Run in any modern browser, or install the native macOS app for system-wide gesture control.</p>
+                </header>
+
+                <div class="download-grid">
+                    <!-- Web App Card -->
+                    <article class="card-elevated download-card">
+                        <div class="download-platform">
+                            <div class="download-platform-icon" aria-hidden="true">
+                                <span class="material-symbols-outlined text-3xl">web</span>
+                            </div>
+                            <div class="download-platform-info">
+                                <h3 class="download-platform-name">WAVE Web</h3>
+                                <p class="download-platform-tagline">Runs in Chrome, Edge, Firefox, Safari — no install required</p>
+                            </div>
+                        </div>
+
+                        <div class="download-features">
+                            <div class="download-feature">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Zero-install — open <code>WAVE-web/index.html</code> in any browser</span>
+                            </div>
+                            <div class="download-feature">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Works on Windows, macOS, Linux, ChromeOS</span>
+                            </div>
+                            <div class="download-feature">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>HTTPS or localhost required for camera access</span>
+                            </div>
+                            <div class="download-feature">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>All processing local — MediaPipe runs in-browser via WebGL</span>
+                            </div>
+                        </div>
+
+                        <div class="download-actions">
+                            <a href="WAVE-web/" class="btn-primary" style="flex: 1;">
+                                <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                                Open Web App
+                            </a>
+                            <a href="WAVE-web/" class="btn-ghost" style="flex: 1; justify-content: center;">
+                                <span class="material-symbols-outlined" aria-hidden="true">code</span>
+                                View Source
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- macOS App Card -->
+                    <article class="card-elevated download-card">
+                        <div class="download-platform">
+                            <div class="download-platform-icon" aria-hidden="true">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                    <path d="M8 21h8"></path>
+                                    <path d="M12 17v4"></path>
+                                </svg>
+                            </div>
+                            <div class="download-platform-info">
+                                <h3 class="download-platform-name">WAVE macOS</h3>
+                                <p class="download-platform-tagline">Native Swift app — system-wide gesture control</p>
+                            </div>
+                        </div>
+
+                        <div class="download-features">
+                            <div class="download-feature">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Menu bar app — runs globally, controls any application</span>
+                            </div>
+                            <div class="download-feature">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Floating overlay with live camera preview & hand skeleton</span>
+                            </div>
+                            <div class="download-feature">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Apple Silicon optimized (ARM64), macOS 13+</span>
+                            </div>
+                            <div class="download-feature">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Signed & notarized DMG — Gatekeeper ready</span>
+                            </div>
+                        </div>
+
+                        <div class="download-actions">
+                            <a href="WAVE-macOS/WAVE-1.0.0-arm64.dmg" class="btn-primary" style="flex: 1;" download>
+                                <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                                Download DMG (ARM64)
+                            </a>
+                            <a href="WAVE-macOS/" class="btn-ghost" style="flex: 1; justify-content: center;">
+                                <span class="material-symbols-outlined" aria-hidden="true">folder_open</span>
+                                View Source
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech Section -->
+        <section id="tech" class="tech section" aria-labelledby="tech-title">
+            <div class="container">
+                <header class="section-header">
+                    <span class="section-label">Technology</span>
+                    <h2 id="tech-title" class="section-title">Stack chosen for performance</h2>
+                    <p class="section-description">No frameworks, no bundlers, no runtime overhead. Every dependency earns its weight.</p>
+                </header>
+
+                <div class="tech-grid">
+                    <article class="card tech-card">
+                        <h3 class="tech-title">Detection Engine</h3>
+                        <ul class="tech-list">
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                <span>MediaPipe HandLandmarker (Tasks Vision)</span>
+                            </li>
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                <span>hand_landmarker.task (float16, 21 landmarks)</span>
+                            </li>
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                <span>GPU delegate (WebGL) for real-time performance</span>
+                            </li>
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                <span>VIDEO running mode — frame timestamps</span>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="card tech-card">
+                        <h3 class="tech-title">Frontend (Web)</h3>
+                        <ul class="tech-list">
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                                <span>Vanilla ES Modules — no build step</span>
+                            </li>
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                                <span>Tailwind CSS v4 via CDN (JIT)</span>
+                            </li>
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                                <span>Inter font (self-hosted via Google Fonts)</span>
+                            </li>
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                                <span>Material Symbols Outlined icon set</span>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="card tech-card">
+                        <h3 class="tech-title">Native (macOS)</h3>
+                        <ul class="tech-list">
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+                                <span>Swift 5.9, SwiftUI + AppKit interop</span>
+                            </li>
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+                                <span>Vision Framework for hand pose detection</span>
+                            </li>
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+                                <span>Menu bar (NSStatusItem) + floating overlay window</span>
+                            </li>
+                            <li class="tech-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+                                <span>CGEvent for system-wide mouse/keyboard injection</span>
+                            </li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Keyboard Shortcuts Section -->
+        <section class="section" style="background-color: var(--unslop-color-surface); border-top: 1px solid var(--unslop-color-border); border-bottom: 1px solid var(--unslop-color-border);" aria-labelledby="shortcuts-title">
+            <div class="container">
+                <header class="section-header-center">
+                    <span class="section-label">Shortcuts</span>
+                    <h2 id="shortcuts-title" class="section-title">Keyboard fallbacks</h2>
+                    <p class="section-description">Every gesture action has a keyboard equivalent for accessibility and testing.</p>
+                </header>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--unslop-space-16); max-width: 600px; margin: 0 auto;">
+                    <div class="card" style="padding: var(--unslop-space-24);">
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--unslop-text-sm);">
+                            <tbody>
+                                <tr>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">Space</td>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Start / Stop Camera</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">C</td>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Start Calibration</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">W</td>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Toggle Wave Mode</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">Escape</td>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Stop Drag, Hide Cursor</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card" style="padding: var(--unslop-space-24);">
+                        <table style="width: 100%; border-collapse: collapse; font-size: var(--unslop-text-sm);">
+                            <tbody>
+                                <tr>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">← / →</td>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Adjust Sensitivity</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">P</td>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Toggle Preview Mode</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">R</td>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Reset Calibration</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text); font-family: var(--unslop-font-mono); background: var(--unslop-color-interactive); border: 1px solid var(--unslop-color-border);">M</td>
+                                    <td style="padding: var(--unslop-space-8) var(--unslop-space-12); text-align: left; color: var(--unslop-color-text-muted); border: 1px solid var(--unslop-color-border);">Mute / Unmute Voice</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Privacy Section -->
+        <section class="section" aria-labelledby="privacy-title">
+            <div class="container">
+                <header class="section-header-center">
+                    <span class="section-label">Privacy</span>
+                    <h2 id="privacy-title" class="section-title">Your data never leaves your device</h2>
+                </header>
+
+                <div class="card" style="padding: var(--unslop-space-32); max-width: 800px; margin: 0 auto; text-align: left;">
+                    <div style="display: grid; grid-template-columns: 1fr; gap: var(--unslop-space-24);">
+                        <div class="flex" style="gap: var(--unslop-space-16);">
+                            <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-[rgba(94,106,210,0.15)] border border-[rgba(94,106,210,0.3)] rounded-lg" aria-hidden="true">
+                                <span class="material-symbols-outlined text-xl" style="color: var(--unslop-color-accent);">shield</span>
+                            </div>
+                            <div>
+                                <h3 style="font-size: var(--unslop-text-lg); font-weight: 600; margin-bottom: var(--unslop-space-4);">No network requests</h3>
+                                <p style="color: var(--unslop-color-text-muted); line-height: 1.6;">After initial CDN loads (Tailwind, MediaPipe, fonts), WAVE makes zero network calls. No analytics, no telemetry, no tracking.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex" style="gap: var(--unslop-space-16);">
+                            <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-[rgba(94,106,210,0.15)] border border-[rgba(94,106,210,0.3)] rounded-lg" aria-hidden="true">
+                                <span class="material-symbols-outlined text-xl" style="color: var(--unslop-color-accent);">camera</span>
+                            </div>
+                            <div>
+                                <h3 style="font-size: var(--unslop-text-lg); font-weight: 600; margin-bottom: var(--unslop-space-4);">Camera stays local</h3>
+                                <p style="color: var(--unslop-color-text-muted); line-height: 1.6;">MediaPipe processes video frames entirely in your browser via WebGL. No frames are uploaded, recorded, or transmitted.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex" style="gap: var(--unslop-space-16);">
+                            <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-[rgba(94,106,210,0.15)] border border-[rgba(94,106,210,0.3)] rounded-lg" aria-hidden="true">
+                                <span class="material-symbols-outlined text-xl" style="color: var(--unslop-color-accent);">storage</span>
+                            </div>
+                            <div>
+                                <h3 style="font-size: var(--unslop-text-lg); font-weight: 600; margin-bottom: var(--unslop-space-4);">localStorage only</h3>
+                                <p style="color: var(--unslop-color-text-muted); line-height: 1.6;">Only preferences persist: sensitivity, calibration scale, wave mode, voice settings. No biometric data, no gesture history.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex" style="gap: var(--unslop-space-16);">
+                            <div class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-[rgba(94,106,210,0.15)] border border-[rgba(94,106,210,0.3)] rounded-lg" aria-hidden="true">
+                                <span class="material-symbols-outlined text-xl" style="color: var(--unslop-color-accent);">source</span>
+                            </div>
+                            <div>
+                                <h3 style="font-size: var(--unslop-text-lg); font-weight: 600; margin-bottom: var(--unslop-space-4);">Open source</h3>
+                                <p style="color: var(--unslop-color-text-muted); line-height: 1.6;">MIT licensed. Audit the code, fork it, self-host the CDN dependencies. Full transparency.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-brand">
+                <a href="#top" class="footer-logo" aria-label="WAVE - Home">
+                    <svg class="w-8 h-8 text-[var(--unslop-color-accent)]" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 20 C8 12, 16 12, 20 20 C24 28, 28 20, 28 20" fill="none"/>
+                        <circle cx="20" cy="20" r="2.5" fill="currentColor" opacity="0.8"/>
+                        <circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+                    </svg>
+                    <span class="site-logo-text" style="font-size: var(--unslop-text-lg);">WAVE</span>
+                </a>
+                <p class="footer-tagline">Wave your hand. Control the web.</p>
+            </div>
+
+            <nav class="footer-links" aria-label="Footer navigation">
+                <a href="#features" class="footer-link">Features</a>
+                <a href="#gestures" class="footer-link">Gestures</a>
+                <a href="#downloads" class="footer-link">Download</a>
+                <a href="#tech" class="footer-link">Technology</a>
+                <a href="https://github.com/viperwraith47/WAVE" class="footer-link" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+
+            <p class="footer-copyright">MIT License — Built with MediaPipe, Tailwind CSS, and Inter font</p>
+        </div>
+    </footer>
+
+    <!-- Hero canvas animation -->
+    <script>
+        (function() {
+            // Respect reduced motion
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion) return;
+
+            const canvas = document.getElementById('heroCanvas');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            let width = 0, height = 0;
+            let animationId = null;
+            let time = 0;
+
+            // Wave particles
+            const particles = [];
+            const particleCount = 60;
+
+            function resize() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                width = rect.width;
+                height = rect.height;
+                canvas.width = width * devicePixelRatio;
+                canvas.height = height * devicePixelRatio;
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+                ctx.scale(devicePixelRatio, devicePixelRatio);
+            }
+
+            function initParticles() {
+                particles.length = 0;
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3,
+                        radius: Math.random() * 1.5 + 0.5,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: Math.random() * 0.008 + 0.004
+                    });
+                }
+            }
+
+            function drawWave(x, y, amplitude, frequency, phase, color, opacity) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                for (let i = 0; i <= width; i += 4) {
+                    const waveY = y + Math.sin((i * frequency) + phase) * amplitude;
+                    ctx.lineTo(i, waveY);
+                }
+                ctx.strokeStyle = color;
+                ctx.globalAlpha = opacity;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+
+            function animate() {
+                time += 16;
+
+                // Clear
+                ctx.clearRect(0, 0, width, height);
+
+                // Draw grid lines
+                ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+                ctx.lineWidth = 1;
+                const gridSize = 40;
+                for (let x = 0; x <= width; x += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                    ctx.stroke();
+                }
+                for (let y = 0; y <= height; y += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                    ctx.stroke();
+                }
+
+                // Draw animated waves
+                const centerY = height * 0.5;
+                drawWave(0, centerY - 30, 25, 0.015, time * 0.001, '#5e6ad2', 0.4);
+                drawWave(0, centerY, 20, 0.012, time * 0.0013 + 1, '#70a5eb', 0.3);
+                drawWave(0, centerY + 30, 15, 0.018, time * 0.0008 + 2, '#4cb782', 0.25);
+
+                // Draw particles
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.phase += p.speed;
+
+                    // Wrap around
+                    if (p.x < 0) p.x = width;
+                    if (p.x > width) p.x = 0;
+                    if (p.y < 0) p.y = height;
+                    if (p.y > height) p.y = 0;
+
+                    // Subtle wave motion
+                    const waveOffset = Math.sin(p.phase) * 8;
+                    const drawY = p.y + waveOffset;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, drawY, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(94, 106, 210, 0.6)';
+                    ctx.fill();
+                });
+
+                // Draw cursor indicator (simulated)
+                const cursorX = width * 0.5 + Math.sin(time * 0.0008) * width * 0.25;
+                const cursorY = height * 0.5 + Math.cos(time * 0.001) * height * 0.15;
+
+                // Outer ring
+                ctx.beginPath();
+                ctx.arc(cursorX, cursorY, 18 + Math.sin(time * 0.003) * 4, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(94, 106, 210, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Inner dot
+                ctx.beginPath();
+                ctx.arc(cursorX, cursorY, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#5e6ad2';
+                ctx.fill();
+
+                // Crosshair
+                ctx.strokeStyle = 'rgba(94, 106, 210, 0.4)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(cursorX - 12, cursorY);
+                ctx.lineTo(cursorX - 6, cursorY);
+                ctx.moveTo(cursorX + 6, cursorY);
+                ctx.lineTo(cursorX + 12, cursorY);
+                ctx.moveTo(cursorX, cursorY - 12);
+                ctx.lineTo(cursorX, cursorY - 6);
+                ctx.moveTo(cursorX, cursorY + 6);
+                ctx.lineTo(cursorX, cursorY + 12);
+                ctx.stroke();
+
+                animationId = requestAnimationFrame(animate);
+            }
+
+            function start() {
+                resize();
+                initParticles();
+                animate();
+            }
+
+            function stop() {
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                    animationId = null;
+                }
+            }
+
+            // Handle resize
+            let resizeTimeout;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(() => {
+                    const wasRunning = !!animationId;
+                    stop();
+                    resize();
+                    initParticles();
+                    if (wasRunning) animate();
+                }, 150);
+            });
+
+            // Start when visible
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        start();
+                    } else {
+                        stop();
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            observer.observe(canvas);
+
+            // Cleanup on page hide
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) stop();
+                else if (observer.takeRecords().some(r => r.target === canvas && r.intersectionRatio > 0)) start();
+            });
+        })();
+    </script>
+</body>
+</html>
