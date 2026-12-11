@@ -18,3 +18,5 @@
 # Temp files
 *.tmp
 *.temp
+# Taste skill artifacts
+.taste-skill/
